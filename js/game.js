@@ -516,9 +516,10 @@ function drawFighter(a){
 function draw(){
  const w=960,h=480;ctx.save();ctx.scale(4/3,1.5);
  if(game.shake>0)ctx.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
+ const stagePalettes=[["#111326","#292044","#704d83"],["#0b1b2a","#1c4054","#66859b"],["#1a1020","#3b1b38","#a34c70"]];
+ const stages=stagePalettes[game.stage]||stagePalettes[0];
  const customStage=drawCustomStageBackground(w,h);
  if(!customStage){
- const stages=[["#111326","#292044","#704d83"],["#0b1b2a","#1c4054","#66859b"],["#1a1020","#3b1b38","#a34c70"]][game.stage];
  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,stages[0]);sky.addColorStop(.68,stages[1]);sky.addColorStop(1,"#15101c");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
  // moonlight and drifting atmosphere
  const moon=ctx.createRadialGradient(740,104,8,740,104,190);moon.addColorStop(0,"#d7c8ff55");moon.addColorStop(1,"#a68aff00");ctx.fillStyle=moon;ctx.fillRect(520,-80,440,360);
