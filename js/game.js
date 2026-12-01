@@ -26,7 +26,7 @@ function setPortrait(container,data){container.classList.remove("detail-image-fa
 function showDetail(){$("fighterRole").textContent=selected.role;$("fighterName").textContent=selected.name;$("fighterSpecial").textContent="TÉCNICA: "+selected.special;$("fighterDesc").textContent=selected.desc;setPortrait($("detailArt"),selected);$("powerBar").style.width=selected.power+"%";$("speedBar").style.width=selected.speed+"%";$("techBar").style.width=selected.tech+"%";}
 function showEnemyDetail(){$("enemyRole").textContent=enemyChoice.role;$("enemyName").textContent=enemyChoice.name;$("enemySpecial").textContent="TÉCNICA: "+enemyChoice.special;$("enemyDesc").textContent=enemyChoice.desc;setPortrait($("enemyDetailArt"),enemyChoice);}
 function fighter(x,side,data){return{x,y:0,vx:0,vy:0,ground:0,onGround:true,hp:100,energy:25,side,data,face:side===1?1:-1,action:"idle",actionTime:0,attackCooldown:0,attackEvent:null,hitFlash:0,combo:0,comboTime:0,blocking:false,stun:0,walk:0,breath:Math.random()*6,charging:false,chargePulse:0,aiMode:"approach",aiModeTime:0};}
-function startFight(){game={p:fighter(220,1,selected),e:fighter(740,-1,enemyChoice),time:99,particles:[],shake:0,hitstop:0,flash:0,frame:0,aiWait:35,message:"FIGHT!",messageTime:90,stage:Math.floor(Math.random()*3),domain:null,domainPulse:0,projectiles:[]};paused=false;finished=false;$("pName").textContent=selected.short;$("eName").textContent=enemyChoice.short;$("overlay").classList.add("hidden");$("battleMessage").textContent="FIGHT!";show("battle");updateHud();last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function startFight(){game={p:fighter(330,1,selected),e:fighter(1270,-1,enemyChoice),worldWidth:1600,cameraX:320,time:99,particles:[],shake:0,hitstop:0,flash:0,frame:0,aiWait:35,message:"FIGHT!",messageTime:90,stage:Math.floor(Math.random()*5),domain:null,domainPulse:0,projectiles:[]};paused=false;finished=false;$("pName").textContent=selected.short;$("eName").textContent=enemyChoice.short;$("overlay").classList.add("hidden");$("battleMessage").textContent="FIGHT!";show("battle");updateHud();last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
 function input(key){return !!keys[key];}
 function setMessage(t){game.message=t;game.messageTime=70;$("battleMessage").textContent=t;}
 function spawn(x,y,color,count=10){for(let i=0;i<count;i++)game.particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.7)*8,life:25+Math.random()*20,color,size:2+Math.random()*5});}
@@ -65,10 +65,10 @@ function updateFighter(a,other,dt,isPlayer){
    else{
     const dir=(right?1:0)-(left?1:0);
     if(dir){
-     if(input("control")){a.vx=dir*10;a.action="dash";a.actionTime=8;spawn(a.x,370+a.y-70,a.data.color,5);}
-     else{a.vx=dir*(4.2+a.data.speed*.018);a.action="walk";a.walk+=dt;}
-    }else{a.vx*=.72;a.action="idle";}
-    if((input("w")||input("arrowup"))&&a.onGround){a.vy=-13.5;a.onGround=false;a.action="jump";spawn(a.x,374,"#cbb6ff",7);}
+     if(input("control")){a.vx=dir*11.5;a.action="dash";a.actionTime=9;spawn(a.x,370+a.y-70,a.data.color,7);}
+     else{a.vx=dir*(4.8+a.data.speed*.02);a.action=dir*a.face<0?"walkBack":"walk";a.walk+=dt;}
+    }else{a.vx*=.76;a.action="idle";}
+    if((input("w")||input("arrowup"))&&a.onGround){a.vy=-15.2;a.onGround=false;a.action="jump";a.actionAge=0;spawn(a.x,374,"#cbb6ff",10);}
     if(input("mouseleft")||input("j"))attack(a,other,"light");
     else if(input("mouseright")||input("k"))attack(a,other,"heavy");
     else if(input("e"))attack(a,other,"special");
@@ -87,7 +87,7 @@ function updateFighter(a,other,dt,isPlayer){
     if(a.energy>=82||a.aiModeTime<=0){a.aiMode="approach";a.aiModeTime=0;a.charging=false;game.aiWait=8;}
    }else if(a.aiMode==="retreat"){
     a.charging=false;
-    if(dist<255){a.vx=-a.face*(3.4+a.data.speed*.012);a.action="walk";}
+    if(dist<300){a.vx=-a.face*(4.0+a.data.speed*.015);a.action="walkBack";}
     else{a.aiMode="charge";a.aiModeTime=48+Math.random()*35;a.vx=0;a.action="charge";}
    }else{
     a.charging=false;
@@ -98,7 +98,7 @@ function updateFighter(a,other,dt,isPlayer){
      game.aiWait-=dt;
      if(game.aiWait<=0){
       if(dist>185&&dist<365&&a.energy>=35&&roll<.48){attack(a,other,"special");}
-      else if(dist>185){a.vx=a.face*(2.6+a.data.speed*.012);a.action="walk";}
+      else if(dist>185){a.vx=a.face*(3.1+a.data.speed*.014);a.action="walk";}
       else if(roll<.17){a.blocking=true;a.action="block";a.actionTime=11;a.vx=0;}
       else{attack(a,other,roll<.30&&a.energy>=(a.data.id==="gojo"?100:70)?"ultimate":roll<.57&&a.energy>=35?"special":roll<.78?"heavy":"light");}
       game.aiWait=16+Math.random()*23;
@@ -108,9 +108,10 @@ function updateFighter(a,other,dt,isPlayer){
   }
  }
  a.x+=a.vx*dt;a.vx*=Math.pow(a.action==="dash"?.9:.82,dt);
- a.y+=a.vy*dt;a.vy+=.72*dt;
+ a.y+=a.vy*dt;a.vy+=.62*dt;
  if(a.y>=0){a.y=0;a.vy=0;if(!a.onGround)spawn(a.x,376,"#9880c7",4);a.onGround=true;if(a.action==="jump")a.action="idle";}
- a.x=Math.max(58,Math.min(902,a.x));
+ a.x=Math.max(48,Math.min((game.worldWidth||960)-48,a.x));
+ if(a.lastAction!==a.action){a.lastAction=a.action;a.actionAge=0;}else a.actionAge=(a.actionAge||0)+dt;
  if(!a.charging)a.energy=Math.min(100,a.energy+.035*dt);
  if(a.comboTime>0)a.comboTime-=dt;else a.combo=0;
  a.breath+=.06*dt;
@@ -338,7 +339,7 @@ function drawCustomSpriteFighter(a){
  const frameCount=Math.max(1,declaredFrames||Math.floor(image.naturalWidth/fw));
  const safeFrameCount=Math.min(frameCount,Math.max(1,Math.floor(image.naturalWidth/fw)));
  const fps=Number(anim.fps)||10;
- let frame=Math.floor((a.actionTime>0?Math.max(0,(Number(anim.totalFrames)||frameCount)-a.actionTime):game.frame/60*fps));
+ let frame=Math.floor(((a.actionAge||0)/60)*fps);
  if(anim.loop===false)frame=Math.min(safeFrameCount-1,frame);
  else frame=frame%safeFrameCount;
  const row=Number(anim.row)||0;
@@ -391,11 +392,11 @@ function drawFighter(a){
  const hair=isGojo?"#f1f0ff":isYuji?"#e7a0a8":isMegumi?"#171a27":isNobara?"#9a563b":isSukuna?"#ce7788":isMaki?"#315b42":isChoso?"#211a24":"#17151e";
  const outfit=isGojo?"#171827":isYuji?"#8f2446":isMegumi?"#172238":isNobara?"#6c4238":isSukuna?"#431c32":isToji?"#20252a":isYuta?"#d9dce7":isGeto?"#24202f":isMaki?"#244b39":isChoso?"#33243a":"#4d3b65";
  const skin=isSukuna?"#e7b5a8":"#e9c4b5";
- const moving=a.action==="walk"||a.action==="dash";
+ const moving=a.action==="walk"||a.action==="walkBack"||a.action==="dash";
  const attacking=["light","heavy","special","ultimate"].includes(a.action);
  const jump=a.action==="jump",block=a.blocking||a.action==="block";
- const bob=a.action==="idle"?Math.sin(a.breath)*2.8:moving?Math.sin(t*.42)*1.7:0;
- const stride=moving?Math.sin(t*.48)*13:jump?8:0;
+ const bob=a.action==="idle"?Math.sin(a.breath)*2.8:moving?Math.sin(t*.42)*1.7:jump?Math.sin(t*.22)*2:0;
+ const stride=moving?Math.sin(t*.48)*15:jump?Math.sin(t*.28)*6:0;
  ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.translate(0,bob);
  if(attacking){const phase=1-a.actionTime/(a.action==="ultimate"?52:a.action==="special"?36:a.action==="heavy"?27:18);ctx.translate(Math.sin(phase*Math.PI)*5,0);ctx.rotate((a.action==="special"?.045:a.action==="heavy"?.075:.025)*Math.sin(phase*Math.PI));}
  // Visual exclusivo do Yuji: capuz vermelho, uniforme escuro,
@@ -535,7 +536,7 @@ function drawFighter(a){
 function draw(){
  const w=960,h=480;ctx.save();ctx.scale(4/3,1.5);
  if(game.shake>0)ctx.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
- const stagePalettes=[["#111326","#292044","#704d83"],["#0b1b2a","#1c4054","#66859b"],["#1a1020","#3b1b38","#a34c70"]];
+ const stagePalettes=[["#090e25","#1a2850","#593e78"],["#12233a","#31546b","#7395a4"],["#071b20","#17453f","#53745c"],["#210817","#54162c","#a33e54"],["#08051e","#20134d","#5c4a9b"]];
  const stages=stagePalettes[game.stage]||stagePalettes[0];
  const customStage=drawCustomStageBackground(w,h);
  if(!customStage){
@@ -578,6 +579,26 @@ function draw(){
   ctx.save();ctx.translate(x,y);ctx.rotate(game.frame*.018+i);
   ctx.fillStyle=i%2?"#d7a2ff55":"#f2a8c955";ctx.beginPath();ctx.ellipse(0,0,4,2,0,0,Math.PI*2);ctx.fill();ctx.restore();
  }
+ // Identidade visual de cinco arenas, com elementos em camadas.
+ if(game.stage===0){
+  // Shibuya: letreiros e janelas neon.
+  for(let i=0;i<9;i++){const x=25+i*112;ctx.fillStyle=i%2?"#171a38":"#10172e";ctx.fillRect(x,120+(i%3)*22,64,205);ctx.fillStyle=i%2?"#ef55d955":"#55d9ff55";for(let k=0;k<5;k++)ctx.fillRect(x+9,137+(i%3)*22+k*31,8,13);ctx.fillStyle="#e7a2ff";ctx.globalAlpha=.55;ctx.font="bold 10px sans-serif";ctx.fillText(["呪術","SHIBUYA","109"][i%3],x+5,155+(i%3)*22);ctx.globalAlpha=1;}
+ }else if(game.stage===1){
+  // Colégio Jujutsu: prédio escolar, pátio e árvores.
+  ctx.fillStyle="#263b4c";ctx.fillRect(110,185,740,150);ctx.fillStyle="#9bb9c8";ctx.fillRect(130,198,700,132);for(let i=0;i<10;i++){ctx.fillStyle="#23364c";ctx.fillRect(150+i*68,215,38,42);ctx.fillRect(150+i*68,270,38,42);}ctx.fillStyle="#172b37";ctx.fillRect(390,158,180,30);
+ }else if(game.stage===2){
+  // Floresta amaldiçoada: troncos, copa e olhos entre as sombras.
+  for(let i=0;i<16;i++){const x=i*67-20,top=110+(i%4)*27;ctx.fillStyle=i%2?"#102b28":"#173b32";ctx.fillRect(x,top,18,245);ctx.fillStyle=i%2?"#1c5944":"#244b3b";ctx.beginPath();ctx.arc(x+8,top-12,40+(i%3)*8,0,Math.PI*2);ctx.fill();if(i%4===0){ctx.fillStyle="#b2ffb655";ctx.fillRect(x+3,top+60,4,3);ctx.fillRect(x+11,top+60,4,3);}}
+ }else if(game.stage===3){
+  // Santuário de Sukuna: portões, ossos estilizados e céu rubro.
+  ctx.fillStyle="#3b0d24";ctx.fillRect(0,260,960,85);for(let i=0;i<5;i++){const x=90+i*190;ctx.fillStyle="#8f263f";ctx.fillRect(x,155,14,180);ctx.fillRect(x+105,155,14,180);ctx.fillStyle="#d64a65";ctx.fillRect(x-12,150,143,12);ctx.fillRect(x-22,135,163,9);}ctx.fillStyle="#f38a9c";ctx.globalAlpha=.25;ctx.beginPath();ctx.arc(480,170,105,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ }else{
+  // Vazio Ilimitado: horizonte cósmico e anéis de energia.
+  const neb=ctx.createRadialGradient(480,210,8,480,210,370);neb.addColorStop(0,"#a8d8ff66");neb.addColorStop(.45,"#714bd955");neb.addColorStop(1,"#100a3300");ctx.fillStyle=neb;ctx.fillRect(0,0,960,380);ctx.strokeStyle="#c8d9ff55";for(let i=0;i<12;i++){ctx.lineWidth=1+(i%3);ctx.beginPath();ctx.ellipse(480,210,90+i*29,35+i*12,game.frame*.002*(i%2?1:-1),0,Math.PI*2);ctx.stroke();}
+ }
+ // Ambient animation differs by arena: rain in Shibuya, leaves in forest/school,
+ // drifting cursed motes in the shrine and the infinite void.
+ for(let i=0;i<34;i++){const x=(i*89+game.frame*(game.stage===0?-.5:.22+(i%3)*.05)+1100)%960;const y=(i*53+game.frame*(game.stage===0?2.4:.55+(i%4)*.12))%390;ctx.save();if(game.stage===0){ctx.strokeStyle="#a9c9ff55";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+12);ctx.stroke();}else{ctx.translate(x,y);ctx.rotate(game.frame*.018+i);ctx.fillStyle=game.stage===2?"#8ee3a077":game.stage===3?"#ff738b77":game.stage===4?"#b9caff99":"#e8b5e077";ctx.beginPath();ctx.ellipse(0,0,game.stage===4?2:4,2,0,0,Math.PI*2);ctx.fill();}ctx.restore();}
  // skyline / temple silhouettes
  for(let layer=0;layer<3;layer++){ctx.fillStyle=layer===0?"#080b19aa":layer===1?"#111224bb":"#171326";const base=315+layer*19;for(let i=0;i<11;i++){const bx=i*105-20+layer*15,bw=55+(i%3)*12,bh=85+(i*37%105);ctx.fillRect(bx,base-bh,bw,bh);ctx.fillRect(bx-8,base-bh-7,bw+16,7);if(i%3===0){ctx.fillRect(bx+bw/2-3,base-bh-26,6,20);ctx.beginPath();ctx.moveTo(bx-15,base-bh-7);ctx.lineTo(bx+bw/2,base-bh-20);ctx.lineTo(bx+bw+15,base-bh-7);ctx.fill();}}}
  }
@@ -610,11 +631,12 @@ function draw(){
  // large torii-inspired frame and stage banners
  ctx.globalAlpha=.38;ctx.fillStyle=stages[2];ctx.fillRect(85,165,13,185);ctx.fillRect(862,150,13,200);ctx.fillRect(65,157,830,12);ctx.fillRect(120,172,720,5);ctx.globalAlpha=1;
  ctx.strokeStyle="#d5c4ff18";ctx.lineWidth=1;for(let i=0;i<12;i++){ctx.beginPath();ctx.moveTo(40+i*85,340);ctx.lineTo(480+(i-6)*18,390);ctx.stroke();}
+ const cameraX=Math.max(0,Math.min((game.worldWidth||960)-w,((game.p.x+game.e.x)/2)-w/2));game.cameraX=cameraX;ctx.save();ctx.translate(-cameraX,0);
  // floor with perspective grid
- ctx.fillStyle="#080711";ctx.fillRect(0,384,w,96);const floor=ctx.createLinearGradient(0,384,0,480);floor.addColorStop(0,"#21172b");floor.addColorStop(1,"#080711");ctx.fillStyle=floor;ctx.fillRect(0,384,w,96);
- ctx.strokeStyle="#a88acb35";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,385);ctx.lineTo(w,385);for(let i=0;i<=12;i++){ctx.moveTo(i*80,385);ctx.lineTo(480+(i-6)*115,480);}for(let j=0;j<5;j++){const yy=390+j*j*4+2;ctx.moveTo(0,yy);ctx.lineTo(w,yy);}ctx.stroke();
+ ctx.fillStyle="#080711";ctx.fillRect(cameraX,384,w,96);const floor=ctx.createLinearGradient(0,384,0,480);floor.addColorStop(0,"#21172b");floor.addColorStop(1,"#080711");ctx.fillStyle=floor;ctx.fillRect(cameraX,384,w,96);
+ ctx.strokeStyle="#a88acb35";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cameraX,385);ctx.lineTo(cameraX+w,385);for(let i=0;i<=12;i++){const gx=cameraX+i*80;ctx.moveTo(gx,385);ctx.lineTo(gx+480-cameraX-480+(i-6)*35,480);}for(let j=0;j<5;j++){const yy=390+j*j*4+2;ctx.moveTo(cameraX,yy);ctx.lineTo(cameraX+w,yy);}ctx.stroke();
  // animated ground seals
- ctx.save();ctx.translate(480,390);ctx.rotate(game.frame*.003);ctx.strokeStyle="#b18aff25";ctx.setLineDash([8,12]);ctx.beginPath();ctx.ellipse(0,0,195,28,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+ ctx.save();ctx.translate(cameraX+480,390);ctx.rotate(game.frame*.003);ctx.strokeStyle="#b18aff25";ctx.setLineDash([8,12]);ctx.beginPath();ctx.ellipse(0,0,195,28,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();
  // Ranged cursed techniques with distinct shapes, trails and animated cores
  game.projectiles.forEach(q=>{
   if(drawCustomProjectile(q))return;
@@ -675,7 +697,7 @@ function draw(){
  });
  // energy particles and hit sparks
  game.particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=p.orb?24:8;if(p.orb){ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,p.size*1.7,0,Math.PI*2);ctx.stroke();}else{ctx.beginPath();ctx.arc(p.x,p.y,p.size*.6,0,Math.PI*2);ctx.fill();}});ctx.globalAlpha=1;ctx.shadowBlur=0;
- drawFighter(game.p);drawFighter(game.e);
+ drawFighter(game.p);drawFighter(game.e);ctx.restore();
  // action labels and combo callouts
  if(game.messageTime>0){game.messageTime--;ctx.textAlign="center";ctx.font="900 39px 'Barlow Condensed',sans-serif";ctx.fillStyle="#fff";ctx.shadowColor="#9d65ff";ctx.shadowBlur=18;ctx.fillText(game.message,480,92);ctx.shadowBlur=0;}
  if(game.p.combo>=2&&game.p.comboTime>0){ctx.textAlign="left";ctx.font="900 24px 'Barlow Condensed'";ctx.fillStyle="#e6d4ff";ctx.fillText(game.p.combo+" HIT COMBO",48,145);}
