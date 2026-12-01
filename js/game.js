@@ -274,7 +274,7 @@ function update(dt){
 let spriteManifest = null;
 const spriteImageCache = new Map();
 
-fetch("assets/sprites/manifest.json?v=2")
+fetch("assets/sprites/manifest.json?v=3")
  .then(r=>{if(!r.ok)throw new Error("manifesto não encontrado");return r.json();})
  .then(data=>{spriteManifest=data;})
  .catch(()=>{spriteManifest=null;});
@@ -284,7 +284,9 @@ function getSpriteImage(path){
  let img=spriteImageCache.get(path);
  if(!img){
   img=new Image();
-  img.src=path;
+  img.onload=()=>{if(game&&!paused)draw();};
+  img.onerror=()=>console.warn("[Jujutsu Clash] Não foi possível carregar a imagem:",path);
+  img.src=path+(path.includes("?")?"&":"?")+"v=3";
   spriteImageCache.set(path,img);
  }
  return img.complete&&img.naturalWidth>0?img:null;
@@ -300,10 +302,15 @@ function getCharacterSpriteConfig(id){
 function drawCustomSpriteFighter(a){
  const cfg=getCharacterSpriteConfig(a.data.id);
  if(!cfg||!cfg.animations)return false;
- let action=(cfg.actionMap&&cfg.actionMap[a.action])||a.action||"idle";
- if(action==="walk")action=a.vx*a.face<-.65?"walkBack":"walk";
- else if(action==="jump"&&a.vy>1)action="fall";
- else if(action==="block"||a.blocking)action="block";
+ const mappedAction=cfg.actionMap&&cfg.actionMap[a.action];
+ let action=mappedAction||a.action||"idle";
+ // Ação configurada no manifesto tem prioridade. Sem isso, o estado
+ // blocking sobrescrevia "crouch" e impedia a animação personalizada.
+ if(!mappedAction){
+  if(action==="walk")action=a.vx*a.face<-.65?"walkBack":"walk";
+  else if(action==="jump"&&a.vy>1)action="fall";
+  else if(action==="block"||a.blocking)action="block";
+ }
  if(!cfg.animations[action]) {
   const fallback={walkBack:"walk",fall:"jump",dash:"walk",hurt:"idle",block:"idle",charge:"idle",light:"idle",heavy:"idle",special:"idle",ultimate:"idle",domain:"idle"};
   action=fallback[action]||"idle";
