@@ -2,8 +2,8 @@
   "defaults": {
     "frameWidth": 256,
     "frameHeight": 256,
-    "drawWidth": 190,
-    "drawHeight": 240,
+    "drawWidth": 178,
+    "drawHeight": 244,
     "animations": {
       "idle": {
         "file": "idle.png",
@@ -17,7 +17,7 @@
       },
       "walkBack": {
         "file": "walk-back.png",
-        "fps": 9,
+        "fps": 10,
         "loop": true
       },
       "jump": {
@@ -26,7 +26,7 @@
         "loop": false
       },
       "fall": {
-        "file": "fall.png",
+        "file": "jump.png",
         "fps": 8,
         "loop": true
       },
@@ -80,62 +80,61 @@
   "characters": {
     "gojo": {
       "folder": "gojo",
-      "actionMap": {
-        "block": "crouch",
-        "heavy": "red",
-        "special": "blue",
-        "ultimate": "purple"
-      },
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "drawWidth": 178,
+      "drawHeight": 244,
       "animations": {
         "idle": {
           "file": "idle.png",
-          "frames": 5,
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
           "fps": 7,
           "loop": true
         },
         "walk": {
           "file": "walk.png",
-          "frames": 6,
-          "fps": 10,
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 11,
           "loop": true
         },
-        "crouch": {
-          "file": "crouch.png",
-          "frames": 5,
-          "fps": 8,
+        "walkBack": {
+          "file": "walk-back.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 10,
           "loop": true
         },
         "jump": {
           "file": "jump.png",
-          "frames": 5,
-          "fps": 9,
-          "loop": false
-        },
-        "blue": {
-          "file": "blue.png",
-          "frames": 10,
-          "fps": 12,
-          "loop": false
-        },
-        "red": {
-          "file": "red.png",
           "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
           "fps": 10,
           "loop": false
         },
-        "purple": {
-          "file": "purple.png",
-          "frames": 12,
-          "fps": 12,
-          "loop": false
+        "fall": {
+          "file": "jump.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 8,
+          "loop": true
         },
-        "domain": {
-          "file": "domain.png",
-          "frames": 14,
-          "fps": 10,
+        "dash": {
+          "file": "walk.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 16,
           "loop": false
         }
-      }
+      },
+      "actionMap": {}
     },
     "yuji": {
       "folder": "yuji",
@@ -183,9 +182,5 @@
       "folder": "choso"
     }
   },
-  "stages": {
-    "0": "assets/stages/stage-1.png",
-    "1": "assets/stages/stage-2.png",
-    "2": "assets/stages/stage-3.png"
-  }
+  "stages": {}
 }
