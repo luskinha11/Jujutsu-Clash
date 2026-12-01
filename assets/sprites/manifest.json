@@ -155,7 +155,81 @@
       }
     },
     "megumi": {
-      "folder": "megumi"
+      "folder": "megumi",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "drawWidth": 178,
+      "drawHeight": 244,
+      "actionMap": {
+        "charge": "special",
+        "block": "idle"
+      },
+      "animations": {
+        "idle": {
+          "file": "idle.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 6,
+          "loop": true
+        },
+        "walk": {
+          "file": "walk.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 10,
+          "loop": true
+        },
+        "walkBack": {
+          "file": "walk-back.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 9,
+          "loop": true
+        },
+        "jump": {
+          "file": "jump.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 9,
+          "loop": false
+        },
+        "fall": {
+          "file": "jump.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 7,
+          "loop": true
+        },
+        "dash": {
+          "file": "dash.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 15,
+          "loop": false
+        },
+        "special": {
+          "file": "special.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 11,
+          "loop": false
+        },
+        "domain": {
+          "file": "domain.png",
+          "frames": 4,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "fps": 9,
+          "loop": false
+        }
+      }
     },
     "nobara": {
       "folder": "nobara"
