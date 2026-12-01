@@ -311,9 +311,13 @@ function drawCustomSpriteFighter(a){
   else if(action==="jump"&&a.vy>1)action="fall";
   else if(action==="block"||a.blocking)action="block";
  }
- if(!cfg.animations[action]) {
-  const fallback={walkBack:"walk",fall:"jump",dash:"walk",hurt:"idle",block:"idle",charge:"idle",light:"idle",heavy:"idle",special:"idle",ultimate:"idle",domain:"idle"};
-  action=fallback[action]||"idle";
+ // Só usa uma imagem quando existe uma animação compatível.
+ // Se faltar walk/ataque no pacote, deixa o desenho animado em Canvas
+ // assumir esse estado em vez de congelar o personagem no idle.
+ if(!cfg.animations[action]){
+  if(action==="walkBack"&&cfg.animations.walk)action="walk";
+  else if(action==="fall"&&cfg.animations.jump)action="jump";
+  else if(action!=="idle")return false;
  }
  let anim=cfg.animations[action]||cfg.animations.idle;
  if(!anim)return false;
@@ -384,8 +388,8 @@ function drawFighter(a){
  if(drawCustomSpriteFighter(a))return;
  const x=a.x,y=370+a.y,face=a.face,t=game.frame,walk=a.walk;
  const isGojo=a.data.id==="gojo",isYuji=a.data.id==="yuji",isMegumi=a.data.id==="megumi",isNobara=a.data.id==="nobara",isSukuna=a.data.id==="sukuna",isTodo=a.data.id==="todo",isToji=a.data.id==="toji",isYuta=a.data.id==="yuta",isGeto=a.data.id==="geto",isMaki=a.data.id==="maki",isChoso=a.data.id==="choso";
- const hair=isGojo?"#f1f0ff":isYuji?"#d98b91":isMegumi?"#171a27":isNobara?"#9a563b":isSukuna?"#ce7788":isMaki?"#315b42":isChoso?"#211a24":"#17151e";
- const outfit=isGojo?"#171827":isYuji?"#a83255":isMegumi?"#172238":isNobara?"#6c4238":isSukuna?"#431c32":isToji?"#20252a":isYuta?"#d9dce7":isGeto?"#24202f":isMaki?"#244b39":isChoso?"#33243a":"#4d3b65";
+ const hair=isGojo?"#f1f0ff":isYuji?"#e7a0a8":isMegumi?"#171a27":isNobara?"#9a563b":isSukuna?"#ce7788":isMaki?"#315b42":isChoso?"#211a24":"#17151e";
+ const outfit=isGojo?"#171827":isYuji?"#8f2446":isMegumi?"#172238":isNobara?"#6c4238":isSukuna?"#431c32":isToji?"#20252a":isYuta?"#d9dce7":isGeto?"#24202f":isMaki?"#244b39":isChoso?"#33243a":"#4d3b65";
  const skin=isSukuna?"#e7b5a8":"#e9c4b5";
  const moving=a.action==="walk"||a.action==="dash";
  const attacking=["light","heavy","special","ultimate"].includes(a.action);
@@ -394,6 +398,13 @@ function drawFighter(a){
  const stride=moving?Math.sin(t*.48)*13:jump?8:0;
  ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.translate(0,bob);
  if(attacking){const phase=1-a.actionTime/(a.action==="ultimate"?52:a.action==="special"?36:a.action==="heavy"?27:18);ctx.translate(Math.sin(phase*Math.PI)*5,0);ctx.rotate((a.action==="special"?.045:a.action==="heavy"?.075:.025)*Math.sin(phase*Math.PI));}
+ // Visual exclusivo do Yuji: capuz vermelho, uniforme escuro,
+ // punhos reforçados e tênis vermelhos para silhueta mais reconhecível.
+ if(isYuji){
+  ctx.fillStyle="#a52d50";ctx.beginPath();ctx.ellipse(0,-151,31,24,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#171923";ctx.beginPath();ctx.moveTo(-23,-150);ctx.lineTo(-18,-178);ctx.lineTo(0,-185);ctx.lineTo(18,-178);ctx.lineTo(23,-150);ctx.lineTo(0,-139);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#e45b79";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-19,-147);ctx.lineTo(-8,-137);ctx.lineTo(8,-137);ctx.lineTo(19,-147);ctx.stroke();
+ }
  // Ground aura and shadow
  const aura=ctx.createRadialGradient(0,-28,8,0,-28,78);
  aura.addColorStop(0,a.data.color+"55");aura.addColorStop(1,a.data.color+"00");
@@ -407,6 +418,9 @@ function drawFighter(a){
  ctx.beginPath();ctx.moveTo(-10,-65);ctx.lineTo(-13-stride,-25);ctx.lineTo(-16-stride,-5);ctx.moveTo(10,-65);ctx.lineTo(13+stride,-25);ctx.lineTo(16+stride,-5);ctx.stroke();
  ctx.fillStyle=isYuji?"#e9d2cc":isNobara?"#bd9a85":"#24202e";
  ctx.beginPath();ctx.ellipse(-18-stride,-3,17,7,0,0,Math.PI*2);ctx.ellipse(15+stride,-3,17,7,0,0,Math.PI*2);ctx.fill();
+ if(isYuji){
+  ctx.fillStyle="#b83b59";ctx.beginPath();ctx.roundRect(-31-stride,-10,25,9,4);ctx.roundRect(7+stride,-10,25,9,4);ctx.fill();
+ }
  // torso silhouette
  const torso=ctx.createLinearGradient(-30,-155,30,-45);torso.addColorStop(0,outfit);torso.addColorStop(.55,outfit);torso.addColorStop(1,"#0b0b15");
  ctx.fillStyle=torso;ctx.beginPath();ctx.moveTo(-25,-151);ctx.quadraticCurveTo(-35,-135,-29,-85);ctx.lineTo(-23,-54);ctx.quadraticCurveTo(0,-44,24,-54);ctx.lineTo(30,-85);ctx.quadraticCurveTo(35,-135,24,-151);ctx.closePath();ctx.fill();
@@ -443,6 +457,11 @@ function drawFighter(a){
  ctx.fillStyle="#27202a";ctx.beginPath();ctx.ellipse(-9,-198,5,2,0,0,Math.PI*2);ctx.ellipse(9,-198,5,2,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=isGojo?"#74d9f0":isSukuna?"#d84c67":"#d5c8af";ctx.beginPath();ctx.arc(-8,-198,2.2,0,Math.PI*2);ctx.arc(8,-198,2.2,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle="#694b50";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-6,-184);ctx.quadraticCurveTo(0,-181,6,-184);ctx.stroke();
+ if(isYuji){
+  // Mechas rosadas e laterais irregulares do cabelo do Yuji.
+  ctx.fillStyle="#f0b3b8";ctx.beginPath();ctx.moveTo(-20,-215);ctx.lineTo(-29,-234);ctx.lineTo(-13,-225);ctx.lineTo(-7,-243);ctx.lineTo(2,-225);ctx.lineTo(12,-239);ctx.lineTo(17,-220);ctx.lineTo(28,-229);ctx.lineTo(22,-207);ctx.lineTo(12,-214);ctx.lineTo(4,-202);ctx.lineTo(-5,-214);ctx.lineTo(-14,-205);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#171923";ctx.fillRect(-23,-202,46,4);
+ }
  if(isGojo){
   // Gojo's recognizable black blindfold and pale spiky hair
   ctx.fillStyle="#090b16";ctx.beginPath();ctx.roundRect(-24,-207,48,12,5);ctx.fill();
