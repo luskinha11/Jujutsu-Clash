@@ -138,7 +138,22 @@
       }
     },
     "yuji": {
-      "folder": "yuji"
+      "folder": "yuji",
+      "drawWidth": 156,
+      "drawHeight": 260,
+      "actionMap": {},
+      "animations": {
+        "idle": {
+          "file": "idle.png",
+          "frames": 5,
+          "frameWidth": 256,
+          "frameHeight": 426,
+          "drawWidth": 156,
+          "drawHeight": 260,
+          "fps": 7,
+          "loop": true
+        }
+      }
     },
     "megumi": {
       "folder": "megumi"
