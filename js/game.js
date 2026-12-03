@@ -15,7 +15,7 @@ const roster = [
 {id:"maki",image:"https://i.pinimg.com/736x/d6/d4/dc/d6d4dcd5e5362b4ab7f49a5842e340d9.jpg",name:"MAKI ZENIN",short:"MAKI",role:"ESPECIALISTA EM COMBATE",desc:"Com Restrição Celestial e capacidade física extraordinária, Maki avança sem dar espaço e transforma cada abertura em pressão.",color:"#8ecb83",glow:"#3f7543",power:96,speed:94,tech:76,mark:"真",special:"Despertar Celestial"},
 {id:"choso",image:"https://thicc-uwu.mywaifulist.moe/waifus/choso/KSKQjoDTK6z47oCpjInLHsCLpwrwdClAE6PJBSnp.jpg",name:"CHOSO",short:"CHOSO",role:"ÚTERO AMALDIÇOADO",desc:"Mestre da Manipulação de Sangue. Alterna disparos concentrados e explosões de energia para controlar o ritmo do combate.",color:"#ed667c",glow:"#8d263e",power:88,speed:76,tech:97,mark:"脹",special:"Perfuração de Sangue"}
 ];
-let selected=roster[0],enemyChoice=roster[4],selectionTarget="player",game=null,raf=0,last=0,keys={},paused=false,finished=false;
+let selected=roster[0],enemyChoice=roster[4],selectionTarget="player",game=null,raf=0,last=0,accumulator=0,keys={},pressedKeys={},paused=false,finished=false;
 const canvas=$("gameCanvas"),ctx=canvas.getContext("2d");
 function show(name){screens.forEach(s=>$(s).classList.toggle("hidden",s!==name));}
 function filteredRoster(){const q=($("rosterSearch")?.value||"").trim().toLowerCase();return roster.filter(f=>!q||(f.name+" "+f.role+" "+f.special).toLowerCase().includes(q));}
@@ -26,8 +26,9 @@ function setPortrait(container,data){container.classList.remove("detail-image-fa
 function showDetail(){$("fighterRole").textContent=selected.role;$("fighterName").textContent=selected.name;$("fighterSpecial").textContent="TÉCNICA: "+selected.special;$("fighterDesc").textContent=selected.desc;setPortrait($("detailArt"),selected);$("powerBar").style.width=selected.power+"%";$("speedBar").style.width=selected.speed+"%";$("techBar").style.width=selected.tech+"%";}
 function showEnemyDetail(){$("enemyRole").textContent=enemyChoice.role;$("enemyName").textContent=enemyChoice.name;$("enemySpecial").textContent="TÉCNICA: "+enemyChoice.special;$("enemyDesc").textContent=enemyChoice.desc;setPortrait($("enemyDetailArt"),enemyChoice);}
 function fighter(x,side,data){return{x,y:0,vx:0,vy:0,ground:0,onGround:true,hp:100,energy:25,side,data,face:side===1?1:-1,action:"idle",actionTime:0,attackCooldown:0,attackEvent:null,hitFlash:0,combo:0,comboTime:0,blocking:false,stun:0,walk:0,breath:Math.random()*6,charging:false,chargePulse:0,aiMode:"approach",aiModeTime:0};}
-function startFight(){game={p:fighter(330,1,selected),e:fighter(1270,-1,enemyChoice),worldWidth:1600,cameraX:320,time:99,particles:[],shake:0,hitstop:0,flash:0,frame:0,aiWait:35,message:"FIGHT!",messageTime:90,stage:Math.floor(Math.random()*5),domain:null,domainPulse:0,projectiles:[]};paused=false;finished=false;$("pName").textContent=selected.short;$("eName").textContent=enemyChoice.short;$("overlay").classList.add("hidden");$("battleMessage").textContent="FIGHT!";show("battle");updateHud();last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function startFight(){game={p:fighter(330,1,selected),e:fighter(1270,-1,enemyChoice),worldWidth:1600,cameraX:320,time:99,particles:[],shake:0,hitstop:0,flash:0,frame:0,aiWait:35,message:"FIGHT!",messageTime:90,stage:Math.floor(Math.random()*5),domain:null,domainPulse:0,projectiles:[]};paused=false;finished=false;accumulator=0;$("pName").textContent=selected.short;$("eName").textContent=enemyChoice.short;$("overlay").classList.add("hidden");$("battleMessage").textContent="FIGHT!";show("battle");updateHud();last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
 function input(key){return !!keys[key];}
+function inputPressed(key){if(!pressedKeys[key])return false;delete pressedKeys[key];return true;}
 function setMessage(t){game.message=t;game.messageTime=70;$("battleMessage").textContent=t;}
 function spawn(x,y,color,count=10){for(let i=0;i<count;i++)game.particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.7)*8,life:25+Math.random()*20,color,size:2+Math.random()*5});}
 function attack(a,target,type){
@@ -65,15 +66,15 @@ function updateFighter(a,other,dt,isPlayer){
    else{
     const dir=(right?1:0)-(left?1:0);
     if(dir){
-     if(input("control")){a.vx=dir*11.5;a.action="dash";a.actionTime=9;spawn(a.x,370+a.y-70,a.data.color,7);}
-     else{a.vx=dir*(4.8+a.data.speed*.02);a.action=dir*a.face<0?"walkBack":"walk";a.walk+=dt;}
-    }else{a.vx*=.76;a.action="idle";}
-    if((input("w")||input("arrowup"))&&a.onGround){a.vy=-15.2;a.onGround=false;a.action="jump";a.actionAge=0;spawn(a.x,374,"#cbb6ff",10);}
-    if(input("mouseleft")||input("j"))attack(a,other,"light");
-    else if(input("mouseright")||input("k"))attack(a,other,"heavy");
-    else if(input("e"))attack(a,other,"special");
-    else if(input("f"))attack(a,other,"ultimate");
-    else if(input("space"))attack(a,other,"domain");
+     if(inputPressed("control")){a.vx=dir*11.8;a.action="dash";a.actionTime=11;spawn(a.x,370+a.y-70,a.data.color,9);}
+     else{const targetSpeed=4.6+a.data.speed*.018;a.vx+=(dir*targetSpeed-a.vx)*Math.min(1,.24*dt);a.action=dir*a.face<0?"walkBack":"walk";a.walk+=Math.abs(a.vx)*.12*dt;}
+    }else{a.vx*=Math.pow(.72,dt);a.action=Math.abs(a.vx)>.55?(a.vx*a.face<0?"walkBack":"walk"):"idle";}
+    if((inputPressed("w")||inputPressed("arrowup"))&&a.onGround){a.vy=-15.2;a.onGround=false;a.action="jump";a.actionAge=0;spawn(a.x,374,"#cbb6ff",10);}
+    if(inputPressed("mouseleft")||inputPressed("j"))attack(a,other,"light");
+    else if(inputPressed("mouseright")||inputPressed("k"))attack(a,other,"heavy");
+    else if(inputPressed("e"))attack(a,other,"special");
+    else if(inputPressed("f"))attack(a,other,"ultimate");
+    else if(inputPressed("space"))attack(a,other,"domain");
    }
    }
   }else{
@@ -275,7 +276,7 @@ function update(dt){
 let spriteManifest = null;
 const spriteImageCache = new Map();
 
-fetch("assets/sprites/manifest.json?v=4")
+fetch("assets/sprites/manifest.json?v=5")
  .then(r=>{if(!r.ok)throw new Error("manifesto não encontrado");return r.json();})
  .then(data=>{spriteManifest=data;})
  .catch(()=>{spriteManifest=null;});
@@ -287,7 +288,7 @@ function getSpriteImage(path){
   img=new Image();
   img.onload=()=>{if(game&&!paused)draw();};
   img.onerror=()=>console.warn("[Jujutsu Clash] Não foi possível carregar a imagem:",path);
-  img.src=path+(path.includes("?")?"&":"?")+"v=4";
+  img.src=path+(path.includes("?")?"&":"?")+"v=5";
   spriteImageCache.set(path,img);
  }
  return img.complete&&img.naturalWidth>0?img:null;
@@ -300,60 +301,72 @@ function getCharacterSpriteConfig(id){
  return {...defaults,...character,animations:{...(defaults.animations||{}),...(character.animations||{})}};
 }
 
+function getSpriteFrameBounds(image,fw,fh,row,frames){
+ const key=[fw,fh,row,frames].join(":");
+ if(!image.__frameBounds)image.__frameBounds=new Map();
+ if(image.__frameBounds.has(key))return image.__frameBounds.get(key);
+ const scan=document.createElement("canvas");scan.width=fw;scan.height=fh;
+ const scanCtx=scan.getContext("2d",{willReadFrequently:true});
+ const bounds=[];
+ for(let i=0;i<frames;i++){
+  scanCtx.clearRect(0,0,fw,fh);
+  scanCtx.drawImage(image,i*fw,row*fh,fw,fh,0,0,fw,fh);
+  let pixels;
+  try{pixels=scanCtx.getImageData(0,0,fw,fh).data;}catch(e){bounds.push({x:0,y:0,w:fw,h:fh});continue;}
+  let minX=fw,minY=fh,maxX=-1,maxY=-1;
+  for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){
+   if(pixels[(y*fw+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+  }
+  bounds.push(maxX<0?{x:0,y:0,w:fw,h:fh}:{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1});
+ }
+ image.__frameBounds.set(key,bounds);
+ return bounds;
+}
 function drawCustomSpriteFighter(a){
  const cfg=getCharacterSpriteConfig(a.data.id);
  if(!cfg||!cfg.animations)return false;
-
- // Resolve exatamente um estado visual por vez, seguindo a prioridade
- // do combate: dano, ataque ativo, carga, defesa, salto e movimento.
  let action=a.action||"idle";
  if(a.stun>0&&cfg.animations.hurt)action="hurt";
  else if(a.actionTime>0&&["light","heavy","special","ultimate","domain"].includes(a.action))action=a.action;
  else if(a.charging&&cfg.animations.charge)action="charge";
- else if((a.blocking||action==="block")&&cfg.animations.block)action="block";
- else if(action==="walk")action=a.vx*a.face<-.65?"walkBack":"walk";
+ else if(a.blocking||action==="block")action="block";
+ else if(action==="walk")action=a.vx*a.face<-.55?"walkBack":"walk";
  else if(action==="jump"&&a.vy>1&&cfg.animations.fall)action="fall";
-
  const mapped=cfg.actionMap&&cfg.actionMap[action];
  if(mapped)action=mapped;
-
- // Se uma animação específica não existe, usa uma alternativa coerente.
- // Ataques sem sprite deixam o lutador procedural desenhar o golpe, em vez
- // de exibir a pose de repouso durante uma ação.
  if(!cfg.animations[action]){
   if(action==="walkBack"&&cfg.animations.walk)action="walk";
   else if(action==="fall"&&cfg.animations.jump)action="jump";
   else if(action!=="idle")return false;
  }
- let anim=cfg.animations[action]||cfg.animations.idle;
+ const anim=cfg.animations[action]||cfg.animations.idle;
  if(!anim)return false;
-
  const path=(cfg.folder||a.data.id)+"/"+anim.file;
  const image=getSpriteImage("assets/sprites/"+path);
  if(!image)return false;
-
  const declaredFrames=Number(anim.frames)||0;
  const fw=Number(anim.frameWidth)||(declaredFrames>0?image.naturalWidth/declaredFrames:(Number(cfg.frameWidth)||256));
  const fh=Number(anim.frameHeight)||image.naturalHeight;
  const row=Math.max(0,Number(anim.row)||0);
- if(!Number.isFinite(fw)||!Number.isFinite(fh)||fw<=0||fh<=0||
-    image.naturalWidth<fw||image.naturalHeight<(row+1)*fh)return false;
-
- const frameCount=Math.max(1,declaredFrames||Math.floor(image.naturalWidth/fw));
- const safeFrameCount=Math.min(frameCount,Math.max(1,Math.floor(image.naturalWidth/fw)));
+ if(!Number.isFinite(fw)||!Number.isFinite(fh)||fw<=0||fh<=0||image.naturalWidth<fw||image.naturalHeight<(row+1)*fh)return false;
+ const frames=Math.max(1,Math.min(declaredFrames||Math.floor(image.naturalWidth/fw),Math.floor(image.naturalWidth/fw)));
  const fps=Number(anim.fps)||10;
- let frame=Math.floor(((a.actionAge||0)/60)*fps);
- if(anim.loop===false)frame=Math.min(safeFrameCount-1,frame);
- else frame=frame%safeFrameCount;
-
- const dw=Number(anim.drawWidth)||cfg.drawWidth||190;
- const dh=Number(anim.drawHeight)||cfg.drawHeight||240;
+ let frame=Math.floor((a.actionAge||0)*fps/60);
+ frame=anim.loop===false?Math.min(frames-1,frame):frame%frames;
+ const bounds=getSpriteFrameBounds(image,fw,fh,row,frames);
+ const b=bounds[frame]||{x:0,y:0,w:fw,h:fh};
+ const maxHeight=Number(anim.drawHeight)||245;
+ const maxWidth=Number(anim.drawWidth)||205;
+ const scale=Math.min(maxHeight/Math.max(1,b.h),maxWidth/Math.max(1,b.w));
+ const dw=b.w*scale,dh=b.h*scale;
  const ox=Number(anim.offsetX)||0,oy=Number(anim.offsetY)||0;
  ctx.save();
  ctx.translate(a.x,370+a.y);
  ctx.scale(a.face,1);
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality="high";
  try{
-  ctx.drawImage(image,Math.floor(frame*fw),Math.floor(row*fh),Math.ceil(fw),Math.ceil(fh),-dw/2+ox,-dh+oy,dw,dh);
+  ctx.drawImage(image,frame*fw+b.x,row*fh+b.y,b.w,b.h,-dw/2+ox,-dh+oy,dw,dh);
  }catch(error){ctx.restore();return false;}
  ctx.restore();
  return true;
@@ -708,11 +721,11 @@ function draw(){
  ctx.restore();
 }
 function updateHud(){if(!game)return;$("pHealth").style.width=game.p.hp+"%";$("eHealth").style.width=game.e.hp+"%";$("pEnergy").style.width=game.p.energy+"%";$("eEnergy").style.width=game.e.energy+"%";$("timer").textContent=Math.ceil(game.time);}
-function loop(t){if(!game)return;const dt=last?Math.min(2.2,(t-last)/16.67):1;last=t;update(dt);draw();if(!finished)raf=requestAnimationFrame(loop);}
-function pause(){if(!game||finished)return;paused=!paused;$("overlay").classList.toggle("hidden",!paused);$("overlayTitle").textContent="PAUSADO";$("overlayText").textContent="A batalha está em pausa.";$("resumeBtn").textContent="CONTINUAR";if(!paused){last=0;raf=requestAnimationFrame(loop);}else cancelAnimationFrame(raf);}
+function loop(t){if(!game)return;const elapsed=last?Math.min(100,t-last):16.6667;last=t;accumulator+=elapsed;let steps=0;while(accumulator>=16.6667&&steps<5&&!finished&&!paused){update(1);accumulator-=16.6667;steps++;}if(steps===5)accumulator=0;draw();if(!finished&&!paused)raf=requestAnimationFrame(loop);}
+function pause(){if(!game||finished)return;paused=!paused;$("overlay").classList.toggle("hidden",!paused);$("overlayTitle").textContent="PAUSADO";$("overlayText").textContent="A batalha está em pausa.";$("resumeBtn").textContent="CONTINUAR";if(!paused){last=0;accumulator=0;raf=requestAnimationFrame(loop);}else cancelAnimationFrame(raf);}
 $("rosterSearch")?.addEventListener("input",buildRoster);$("pickPlayerTab").onclick=()=>setSelectionTarget("player");$("pickEnemyTab").onclick=()=>setSelectionTarget("enemy");$("startBtn").onclick=()=>{show("select");buildRoster();showDetail();showEnemyDetail();};$("rosterSearch")?.addEventListener("input",buildRoster);$("backHome").onclick=()=>show("home");$("howBtn").onclick=$("howBtn2").onclick=()=>show("how");$("closeHow").onclick=()=>show("home");$("fightBtn").onclick=startFight;$("pauseBtn").onclick=pause;$("resumeBtn").onclick=()=>{if(finished){show("select");buildRoster();showDetail();showEnemyDetail();}else pause();};$("quitBtn").onclick=()=>{cancelAnimationFrame(raf);game=null;show("select");buildRoster();showDetail();showEnemyDetail();};
-window.addEventListener("keydown",e=>{const k=e.key===" "?"space":e.key.toLowerCase();if(["space","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();keys[k]=true;if(k==="escape")pause();});window.addEventListener("keyup",e=>{const k=e.key===" "?"space":e.key.toLowerCase();keys[k]=false;});
-canvas.addEventListener("mousedown",e=>{if(e.button===0)keys.mouseleft=true;if(e.button===2)keys.mouseright=true;});window.addEventListener("mouseup",e=>{if(e.button===0)keys.mouseleft=false;if(e.button===2)keys.mouseright=false;});canvas.addEventListener("contextmenu",e=>e.preventDefault());
-document.querySelectorAll(".mobile-controls button").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
+window.addEventListener("keydown",e=>{const k=e.key===" "?"space":e.key.toLowerCase();if(["space","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();if(!keys[k])pressedKeys[k]=true;keys[k]=true;if(k==="escape")pause();});window.addEventListener("keyup",e=>{const k=e.key===" "?"space":e.key.toLowerCase();keys[k]=false;});
+canvas.addEventListener("mousedown",e=>{if(e.button===0){if(!keys.mouseleft)pressedKeys.mouseleft=true;keys.mouseleft=true;}if(e.button===2){if(!keys.mouseright)pressedKeys.mouseright=true;keys.mouseright=true;}});window.addEventListener("mouseup",e=>{if(e.button===0)keys.mouseleft=false;if(e.button===2)keys.mouseright=false;});canvas.addEventListener("contextmenu",e=>e.preventDefault());
+document.querySelectorAll(".mobile-controls button").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();if(!keys[k])pressedKeys[k]=true;keys[k]=true;});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
 buildRoster();showDetail();showEnemyDetail();setSelectionTarget("player");show("home");
 })();
