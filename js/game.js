@@ -275,7 +275,7 @@ function update(dt){
 let spriteManifest = null;
 const spriteImageCache = new Map();
 
-fetch("assets/sprites/manifest.json?v=3")
+fetch("assets/sprites/manifest.json?v=4")
  .then(r=>{if(!r.ok)throw new Error("manifesto não encontrado");return r.json();})
  .then(data=>{spriteManifest=data;})
  .catch(()=>{spriteManifest=null;});
@@ -287,7 +287,7 @@ function getSpriteImage(path){
   img=new Image();
   img.onload=()=>{if(game&&!paused)draw();};
   img.onerror=()=>console.warn("[Jujutsu Clash] Não foi possível carregar a imagem:",path);
-  img.src=path+(path.includes("?")?"&":"?")+"v=3";
+  img.src=path+(path.includes("?")?"&":"?")+"v=4";
   spriteImageCache.set(path,img);
  }
  return img.complete&&img.naturalWidth>0?img:null;
