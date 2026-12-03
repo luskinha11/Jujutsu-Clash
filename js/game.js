@@ -26,7 +26,7 @@ function setPortrait(container,data){container.classList.remove("detail-image-fa
 function showDetail(){$("fighterRole").textContent=selected.role;$("fighterName").textContent=selected.name;$("fighterSpecial").textContent="TÉCNICA: "+selected.special;$("fighterDesc").textContent=selected.desc;setPortrait($("detailArt"),selected);$("powerBar").style.width=selected.power+"%";$("speedBar").style.width=selected.speed+"%";$("techBar").style.width=selected.tech+"%";}
 function showEnemyDetail(){$("enemyRole").textContent=enemyChoice.role;$("enemyName").textContent=enemyChoice.name;$("enemySpecial").textContent="TÉCNICA: "+enemyChoice.special;$("enemyDesc").textContent=enemyChoice.desc;setPortrait($("enemyDetailArt"),enemyChoice);}
 function fighter(x,side,data){return{x,y:0,vx:0,vy:0,ground:0,onGround:true,hp:100,energy:25,side,data,face:side===1?1:-1,action:"idle",actionTime:0,attackCooldown:0,attackEvent:null,hitFlash:0,combo:0,comboTime:0,blocking:false,stun:0,walk:0,breath:Math.random()*6,charging:false,chargePulse:0,aiMode:"approach",aiModeTime:0};}
-function startFight(){game={p:fighter(420,1,selected),e:fighter(4680,-1,enemyChoice),worldWidth:5200,cameraX:60,time:180,particles:[],shake:0,hitstop:0,flash:0,frame:0,aiWait:24,message:"FIGHT!",messageTime:90,stage:Math.floor(Math.random()*5),domain:null,domainPulse:0,projectiles:[],ambientSeed:Math.random()*1000};paused=false;finished=false;accumulator=0;$("pName").textContent=selected.short;$("eName").textContent=enemyChoice.short;$("overlay").classList.add("hidden");$("battleMessage").textContent="FIGHT!";show("battle");updateHud();last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function startFight(){game={p:fighter(280,1,selected),e:fighter(1380,-1,enemyChoice),worldWidth:2500,cameraX:830,time:180,particles:[],shake:0,hitstop:0,flash:0,frame:0,aiWait:24,message:"FIGHT!",messageTime:90,stage:Math.floor(Math.random()*5),domain:null,domainPulse:0,projectiles:[],ambientSeed:Math.random()*1000,viewZoom:.78};paused=false;finished=false;accumulator=0;$("pName").textContent=selected.short;$("eName").textContent=enemyChoice.short;$("overlay").classList.add("hidden");$("battleMessage").textContent="FIGHT!";show("battle");updateHud();last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
 function input(key){return !!keys[key];}
 function inputPressed(key){if(!pressedKeys[key])return false;delete pressedKeys[key];return true;}
 function setMessage(t){game.message=t;game.messageTime=70;$("battleMessage").textContent=t;}
@@ -362,7 +362,7 @@ function drawCustomSpriteFighter(a){
  if(!Number.isFinite(fw)||!Number.isFinite(fh)||fw<=0||fh<=0||image.naturalWidth<fw||image.naturalHeight<(row+1)*fh)return false;
  const frames=Math.max(1,Math.min(declaredFrames||Math.floor(image.naturalWidth/fw),Math.floor(image.naturalWidth/fw)));
  const fps=Number(anim.fps)||10;
- let frame=Math.floor((a.actionAge||0)*fps/60);
+ let frame=action==="idle"?0:Math.floor((a.actionAge||0)*fps/60);
  frame=anim.loop===false?Math.min(frames-1,frame):frame%frames;
  const bounds=getSpriteFrameBounds(image,fw,fh,row,frames);
  const b=bounds[frame]||{x:0,y:0,w:fw,h:fh};
@@ -372,8 +372,11 @@ function drawCustomSpriteFighter(a){
  const dw=b.w*scale,dh=b.h*scale;
  const ox=Number(anim.offsetX)||0,oy=Number(anim.offsetY)||0;
  ctx.save();
- ctx.translate(a.x,384+a.y);
+ const idlePose=action==="idle";
+ const idleBreath=idlePose?Math.sin((a.breath||0)*.72):0;
+ ctx.translate(a.x,384+a.y+(idlePose?-1.4+idleBreath*1.15:0));
  ctx.scale(a.face,1);
+ if(idlePose)ctx.scale(1+idleBreath*.002,1+idleBreath*.006);
  ctx.imageSmoothingEnabled=true;
  ctx.imageSmoothingQuality="high";
  try{
@@ -708,7 +711,7 @@ function draw(){
  // large torii-inspired frame and stage banners
  ctx.globalAlpha=.38;ctx.fillStyle=stages[2];ctx.fillRect(85,165,13,185);ctx.fillRect(862,150,13,200);ctx.fillRect(65,157,830,12);ctx.fillRect(120,172,720,5);ctx.globalAlpha=1;
  ctx.strokeStyle="#d5c4ff18";ctx.lineWidth=1;for(let i=0;i<12;i++){ctx.beginPath();ctx.moveTo(40+i*85,340);ctx.lineTo(480+(i-6)*18,390);ctx.stroke();}
- const cameraTarget=Math.max(0,Math.min((game.worldWidth||960)-w,game.p.x-360));game.cameraX+=(cameraTarget-game.cameraX)*.14;const cameraX=game.cameraX;ctx.save();ctx.translate(-cameraX,0);
+ const zoom=game.viewZoom||.78;const midpoint=(game.p.x+game.e.x)*.5;const cameraTarget=Math.max(w/(2*zoom),Math.min((game.worldWidth||960)-w/(2*zoom),midpoint));game.cameraX+=(cameraTarget-game.cameraX)*.075;const cameraX=game.cameraX;ctx.save();ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-cameraX,-h/2);
  // floor with perspective grid
  ctx.fillStyle="#080711";ctx.fillRect(cameraX,384,w,96);const floor=ctx.createLinearGradient(0,384,0,480);floor.addColorStop(0,"#21172b");floor.addColorStop(1,"#080711");ctx.fillStyle=floor;ctx.fillRect(cameraX,384,w,96);
  ctx.strokeStyle="#a88acb35";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cameraX,385);ctx.lineTo(cameraX+w,385);const firstGrid=Math.floor(cameraX/80)*80;for(let gx=firstGrid;gx<=cameraX+w+80;gx+=80){ctx.moveTo(gx,385);ctx.lineTo(gx+(gx-cameraX)*.34,480);}for(let j=0;j<5;j++){const yy=390+j*j*4+2;ctx.moveTo(cameraX,yy);ctx.lineTo(cameraX+w,yy);}ctx.stroke();
