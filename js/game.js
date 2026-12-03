@@ -629,6 +629,56 @@ function draw(){
  // skyline / temple silhouettes
  for(let layer=0;layer<3;layer++){ctx.fillStyle=layer===0?"#080b19aa":layer===1?"#111224bb":"#171326";const base=315+layer*19;for(let i=0;i<11;i++){const bx=i*105-20+layer*15,bw=55+(i%3)*12,bh=85+(i*37%105);ctx.fillRect(bx,base-bh,bw,bh);ctx.fillRect(bx-8,base-bh-7,bw+16,7);if(i%3===0){ctx.fillRect(bx+bw/2-3,base-bh-26,6,20);ctx.beginPath();ctx.moveTo(bx-15,base-bh-7);ctx.lineTo(bx+bw/2,base-bh-20);ctx.lineTo(bx+bw+15,base-bh-7);ctx.fill();}}}
  }
+ // Cinematic ambience: moving cloud layers, drifting mist and foreground leaves.
+ const parallax=(game.cameraX||0)*.12;
+ for(let layer=0;layer<3;layer++){
+  const speed=.10+layer*.07,alpha=.035+layer*.018;
+  for(let i=0;i<4;i++){
+   const span=w+420;
+   const x=((i*285-parallax*(layer+1)*.42+game.frame*speed+span*4)%span+span)%span-210;
+   const y=68+layer*54+(i%2)*24+Math.sin(game.frame*.012+i+layer)*5;
+   ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=layer===2?"#c7b6ff":"#d7eaff";
+   ctx.beginPath();ctx.ellipse(x,y,92+layer*14,13+layer*3,0,0,Math.PI*2);ctx.ellipse(x+48,y-5,52,17,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+ }
+ // Light beams gently pulse over the skyline.
+ ctx.save();ctx.globalCompositeOperation="screen";
+ for(let i=0;i<5;i++){
+  const x=((i*237-parallax*.2+w*3)%(w+180))-90;
+  const pulse=.025+(.018*Math.sin(game.frame*.025+i));
+  ctx.globalAlpha=Math.max(.008,pulse);
+  const beam=ctx.createLinearGradient(x,75,x+65,370);
+  beam.addColorStop(0,"#d9c6ff");beam.addColorStop(1,"#bba4ff00");
+  ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x-8,75);ctx.lineTo(x+22,75);ctx.lineTo(x+92,370);ctx.lineTo(x+30,370);ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
+ // Foreground leaves cross the screen at different depths for a stronger sense of scale.
+ for(let i=0;i<24;i++){
+  const speed=.55+(i%5)*.16;
+  const x=((i*71+game.frame*speed+(game.cameraX||0)*.035)%(w+80)+w+80)%(w+80)-40;
+  const y=((i*47+game.frame*(.42+(i%4)*.12))%(h+80))-30;
+  ctx.save();ctx.globalAlpha=.18+(i%4)*.045;ctx.translate(x,y);
+  ctx.rotate(game.frame*.025+i*1.7);
+  ctx.fillStyle=game.stage===2?"#86d9a0":game.stage===0?"#ff9cc9":"#d7c0ff";
+  ctx.beginPath();ctx.moveTo(-6,0);ctx.quadraticCurveTo(0,-5,7,0);ctx.quadraticCurveTo(0,6,-6,0);ctx.fill();ctx.restore();
+ }
+ if(game.stage===0){
+  // Shibuya neon signs flicker independently, never in sync with fighter actions.
+  for(let i=0;i<7;i++){
+   const x=48+i*143,phase=.62+.28*Math.sin(game.frame*.035+i*2.1);
+   ctx.save();ctx.globalAlpha=phase;ctx.shadowColor=i%2?"#ff5fc9":"#5de7ff";ctx.shadowBlur=15;
+   ctx.fillStyle=i%2?"#ff5fc9":"#5de7ff";ctx.fillRect(x,116+(i%3)*17,2,38);ctx.restore();
+  }
+ }
+ if(game.stage===2){
+  // Forest canopy silhouettes sway slowly above the arena.
+  for(let i=0;i<9;i++){
+   const x=i*125-20,wind=Math.sin(game.frame*.018+i)*9;
+   ctx.save();ctx.translate(x,126);ctx.rotate(wind*.003);
+   ctx.globalAlpha=.55;ctx.fillStyle=i%2?"#102e28":"#173b30";
+   ctx.beginPath();ctx.ellipse(wind,0,74,30,0,0,Math.PI*2);ctx.ellipse(32+wind,-8,42,23,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+ }
  // Character-specific domain visuals
  if(game.domain){
   const d=game.domain, pulse=1+Math.sin(game.frame*.16)*.045;
