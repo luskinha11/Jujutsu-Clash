@@ -82,59 +82,137 @@
       "folder": "gojo",
       "frameWidth": 256,
       "frameHeight": 256,
-      "drawWidth": 178,
+      "drawWidth": 205,
       "drawHeight": 244,
+      "actionMap": {},
       "animations": {
         "idle": {
-          "file": "idle.png",
-          "frames": 4,
+          "file": "gojo-sheet.png",
+          "frames": 5,
           "frameWidth": 256,
           "frameHeight": 256,
-          "fps": 7,
+          "row": 0,
+          "fps": 5,
           "loop": true
         },
         "walk": {
-          "file": "walk.png",
-          "frames": 4,
+          "file": "gojo-sheet.png",
+          "frames": 5,
           "frameWidth": 256,
           "frameHeight": 256,
-          "fps": 11,
+          "row": 1,
+          "fps": 10,
           "loop": true
         },
         "walkBack": {
-          "file": "walk-back.png",
-          "frames": 4,
+          "file": "gojo-sheet.png",
+          "frames": 5,
           "frameWidth": 256,
           "frameHeight": 256,
-          "fps": 10,
+          "row": 1,
+          "fps": 9,
           "loop": true
         },
         "jump": {
-          "file": "jump.png",
-          "frames": 4,
+          "file": "gojo-sheet.png",
+          "frames": 5,
           "frameWidth": 256,
           "frameHeight": 256,
-          "fps": 10,
+          "row": 1,
+          "fps": 8,
           "loop": false
         },
         "fall": {
-          "file": "jump.png",
-          "frames": 4,
+          "file": "gojo-sheet.png",
+          "frames": 5,
           "frameWidth": 256,
           "frameHeight": 256,
-          "fps": 8,
+          "row": 1,
+          "fps": 7,
           "loop": true
         },
         "dash": {
-          "file": "walk.png",
-          "frames": 4,
+          "file": "gojo-sheet.png",
+          "frames": 5,
           "frameWidth": 256,
           "frameHeight": 256,
-          "fps": 16,
+          "row": 1,
+          "fps": 15,
+          "loop": false
+        },
+        "block": {
+          "file": "gojo-sheet.png",
+          "frames": 5,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "row": 0,
+          "fps": 5,
+          "loop": true
+        },
+        "hurt": {
+          "file": "gojo-sheet.png",
+          "frames": 5,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "row": 3,
+          "fps": 12,
+          "loop": false
+        },
+        "charge": {
+          "file": "gojo-sheet.png",
+          "frames": 5,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "row": 2,
+          "fps": 7,
+          "loop": true
+        },
+        "light": {
+          "file": "gojo-sheet.png",
+          "frames": 5,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "row": 3,
+          "fps": 15,
+          "loop": false
+        },
+        "heavy": {
+          "file": "gojo-sheet.png",
+          "frames": 5,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "row": 3,
+          "fps": 13,
+          "loop": false
+        },
+        "special": {
+          "file": "gojo-sheet.png",
+          "frames": 5,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "row": 4,
+          "fps": 12,
+          "loop": false
+        },
+        "ultimate": {
+          "file": "gojo-sheet.png",
+          "frames": 5,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "row": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "domain": {
+          "file": "gojo-sheet.png",
+          "frames": 5,
+          "frameWidth": 256,
+          "frameHeight": 256,
+          "row": 4,
+          "fps": 9,
           "loop": false
         }
-      },
-      "actionMap": {}
+      }
     },
     "yuji": {
       "folder": "yuji",
