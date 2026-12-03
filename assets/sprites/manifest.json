@@ -1180,6 +1180,9 @@
           "loop": false
         }
       }
+    },
+    "gojo": {
+      "disabled": true
     }
   },
   "stages": {}
