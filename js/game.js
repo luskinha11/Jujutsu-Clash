@@ -309,6 +309,7 @@ function getCharacterSpriteConfig(id){
  if(!spriteManifest)return null;
  const defaults=spriteManifest.defaults||{};
  const character=(spriteManifest.characters||{})[id]||{};
+ if(character.disabled===true)return null;
  return {...defaults,...character,animations:{...(defaults.animations||{}),...(character.animations||{})}};
 }
 
