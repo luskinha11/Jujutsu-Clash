@@ -303,18 +303,23 @@ function getCharacterSpriteConfig(id){
 function drawCustomSpriteFighter(a){
  const cfg=getCharacterSpriteConfig(a.data.id);
  if(!cfg||!cfg.animations)return false;
- const mappedAction=cfg.actionMap&&cfg.actionMap[a.action];
- let action=mappedAction||a.action||"idle";
- // Ação configurada no manifesto tem prioridade. Sem isso, o estado
- // blocking sobrescrevia "crouch" e impedia a animação personalizada.
- if(!mappedAction){
-  if(action==="walk")action=a.vx*a.face<-.65?"walkBack":"walk";
-  else if(action==="jump"&&a.vy>1)action="fall";
-  else if(action==="block"||a.blocking)action="block";
- }
- // Só usa uma imagem quando existe uma animação compatível.
- // Se faltar walk/ataque no pacote, deixa o desenho animado em Canvas
- // assumir esse estado em vez de congelar o personagem no idle.
+
+ // Resolve exatamente um estado visual por vez, seguindo a prioridade
+ // do combate: dano, ataque ativo, carga, defesa, salto e movimento.
+ let action=a.action||"idle";
+ if(a.stun>0&&cfg.animations.hurt)action="hurt";
+ else if(a.actionTime>0&&["light","heavy","special","ultimate","domain"].includes(a.action))action=a.action;
+ else if(a.charging&&cfg.animations.charge)action="charge";
+ else if((a.blocking||action==="block")&&cfg.animations.block)action="block";
+ else if(action==="walk")action=a.vx*a.face<-.65?"walkBack":"walk";
+ else if(action==="jump"&&a.vy>1&&cfg.animations.fall)action="fall";
+
+ const mapped=cfg.actionMap&&cfg.actionMap[action];
+ if(mapped)action=mapped;
+
+ // Se uma animação específica não existe, usa uma alternativa coerente.
+ // Ataques sem sprite deixam o lutador procedural desenhar o golpe, em vez
+ // de exibir a pose de repouso durante uma ação.
  if(!cfg.animations[action]){
   if(action==="walkBack"&&cfg.animations.walk)action="walk";
   else if(action==="fall"&&cfg.animations.jump)action="jump";
@@ -322,39 +327,37 @@ function drawCustomSpriteFighter(a){
  }
  let anim=cfg.animations[action]||cfg.animations.idle;
  if(!anim)return false;
- let path=(cfg.folder||a.data.id)+"/"+anim.file;
- let image=getSpriteImage("assets/sprites/"+path);
- if(!image&&action!=="idle"&&cfg.animations.idle){
-  anim=cfg.animations.idle;
-  path=(cfg.folder||a.data.id)+"/"+anim.file;
-  image=getSpriteImage("assets/sprites/"+path);
- }
+
+ const path=(cfg.folder||a.data.id)+"/"+anim.file;
+ const image=getSpriteImage("assets/sprites/"+path);
  if(!image)return false;
- // Usa as dimensões reais do PNG: evita recortes vazios quando a folha
- // foi exportada com quadros menores/diferentes do padrão do manifesto.
+
  const declaredFrames=Number(anim.frames)||0;
  const fw=Number(anim.frameWidth)||(declaredFrames>0?image.naturalWidth/declaredFrames:(Number(cfg.frameWidth)||256));
  const fh=Number(anim.frameHeight)||image.naturalHeight;
- if(!Number.isFinite(fw)||!Number.isFinite(fh)||fw<=0||fh<=0||image.naturalWidth<fw||image.naturalHeight<fh)return false;
+ const row=Math.max(0,Number(anim.row)||0);
+ if(!Number.isFinite(fw)||!Number.isFinite(fh)||fw<=0||fh<=0||
+    image.naturalWidth<fw||image.naturalHeight<(row+1)*fh)return false;
+
  const frameCount=Math.max(1,declaredFrames||Math.floor(image.naturalWidth/fw));
  const safeFrameCount=Math.min(frameCount,Math.max(1,Math.floor(image.naturalWidth/fw)));
  const fps=Number(anim.fps)||10;
  let frame=Math.floor(((a.actionAge||0)/60)*fps);
  if(anim.loop===false)frame=Math.min(safeFrameCount-1,frame);
  else frame=frame%safeFrameCount;
- const row=Number(anim.row)||0;
+
  const dw=Number(anim.drawWidth)||cfg.drawWidth||190;
  const dh=Number(anim.drawHeight)||cfg.drawHeight||240;
  const ox=Number(anim.offsetX)||0,oy=Number(anim.offsetY)||0;
  ctx.save();
  ctx.translate(a.x,370+a.y);
  ctx.scale(a.face,1);
- try{ctx.drawImage(image,Math.floor(frame*fw),Math.floor(row*fh),Math.ceil(fw),Math.ceil(fh),-dw/2+ox,-dh+oy,dw,dh);}
- catch(error){ctx.restore();return false;}
+ try{
+  ctx.drawImage(image,Math.floor(frame*fw),Math.floor(row*fh),Math.ceil(fw),Math.ceil(fh),-dw/2+ox,-dh+oy,dw,dh);
+ }catch(error){ctx.restore();return false;}
  ctx.restore();
  return true;
 }
-
 function drawCustomStageBackground(w,h){
  const stages=spriteManifest&&spriteManifest.stages;
  if(!stages)return false;
