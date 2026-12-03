@@ -45,6 +45,7 @@ function attack(a,target,type){
 function endFight(title){if(finished)return;finished=true;paused=true;$("overlayTitle").textContent=title;$("overlayText").textContent=title==="VITÓRIA!"?"Você venceu o combate. A arena reconhece sua força.":"A CPU venceu desta vez. Tente outra estratégia!";$("resumeBtn").textContent="VOLTAR À SELEÇÃO";$("overlay").classList.remove("hidden");}
 function updateFighter(a,other,dt,isPlayer){
  a.face=other.x>=a.x?1:-1;
+ if(isPlayer&&(a.stun>0||a.actionTime>0||a.action==="jump"||a.action==="dash"))["mouseleft","mouseright","j","k","e","f","space","w","arrowup"].forEach(k=>delete pressedKeys[k]);
  if(a.attackCooldown>0)a.attackCooldown=Math.max(0,a.attackCooldown-dt);
  if(a.hitFlash>0)a.hitFlash=Math.max(0,a.hitFlash-dt);
  if(a.stun>0){
@@ -355,13 +356,13 @@ function drawCustomSpriteFighter(a){
  frame=anim.loop===false?Math.min(frames-1,frame):frame%frames;
  const bounds=getSpriteFrameBounds(image,fw,fh,row,frames);
  const b=bounds[frame]||{x:0,y:0,w:fw,h:fh};
- const maxHeight=Number(anim.drawHeight)||245;
- const maxWidth=Number(anim.drawWidth)||205;
+ const maxHeight=Number(anim.drawHeight)||Math.max(220,Number(cfg.drawHeight)||0);
+ const maxWidth=Number(anim.drawWidth)||Math.max(190,Number(cfg.drawWidth)||0);
  const scale=Math.min(maxHeight/Math.max(1,b.h),maxWidth/Math.max(1,b.w));
  const dw=b.w*scale,dh=b.h*scale;
  const ox=Number(anim.offsetX)||0,oy=Number(anim.offsetY)||0;
  ctx.save();
- ctx.translate(a.x,370+a.y);
+ ctx.translate(a.x,384+a.y);
  ctx.scale(a.face,1);
  ctx.imageSmoothingEnabled=true;
  ctx.imageSmoothingQuality="high";
@@ -403,7 +404,7 @@ function drawCustomProjectile(q){
 
 function drawFighter(a){
  if(drawCustomSpriteFighter(a))return;
- const x=a.x,y=370+a.y,face=a.face,t=game.frame,walk=a.walk;
+ const x=a.x,y=384+a.y,face=a.face,t=game.frame,walk=a.walk;
  const isGojo=a.data.id==="gojo",isYuji=a.data.id==="yuji",isMegumi=a.data.id==="megumi",isNobara=a.data.id==="nobara",isSukuna=a.data.id==="sukuna",isTodo=a.data.id==="todo",isToji=a.data.id==="toji",isYuta=a.data.id==="yuta",isGeto=a.data.id==="geto",isMaki=a.data.id==="maki",isChoso=a.data.id==="choso";
  const hair=isGojo?"#f1f0ff":isYuji?"#e7a0a8":isMegumi?"#171a27":isNobara?"#9a563b":isSukuna?"#ce7788":isMaki?"#315b42":isChoso?"#211a24":"#17151e";
  const outfit=isGojo?"#171827":isYuji?"#8f2446":isMegumi?"#172238":isNobara?"#6c4238":isSukuna?"#431c32":isToji?"#20252a":isYuta?"#d9dce7":isGeto?"#24202f":isMaki?"#244b39":isChoso?"#33243a":"#4d3b65";
