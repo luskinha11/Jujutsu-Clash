@@ -232,28 +232,1012 @@
       }
     },
     "nobara": {
-      "folder": "nobara"
+      "folder": "nobara",
+      "frameWidth": 310,
+      "frameHeight": 207,
+      "drawWidth": 178,
+      "drawHeight": 244,
+      "animations": {
+        "idle": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "walk": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 10,
+          "loop": true
+        },
+        "walkBack": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 9,
+          "loop": true
+        },
+        "jump": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 9,
+          "loop": false
+        },
+        "fall": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 7,
+          "loop": true
+        },
+        "dash": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 15,
+          "loop": false
+        },
+        "block": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "charge": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "light": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 14,
+          "loop": false
+        },
+        "heavy": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 12,
+          "loop": false
+        },
+        "special": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 11,
+          "loop": false
+        },
+        "ultimate": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 10,
+          "loop": false
+        },
+        "domain": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 9,
+          "loop": false
+        }
+      }
     },
     "sukuna": {
-      "folder": "sukuna"
+      "folder": "sukuna",
+      "frameWidth": 310,
+      "frameHeight": 207,
+      "drawWidth": 178,
+      "drawHeight": 244,
+      "animations": {
+        "idle": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "walk": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 10,
+          "loop": true
+        },
+        "walkBack": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 9,
+          "loop": true
+        },
+        "jump": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 9,
+          "loop": false
+        },
+        "fall": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 7,
+          "loop": true
+        },
+        "dash": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 15,
+          "loop": false
+        },
+        "block": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "charge": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "light": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 14,
+          "loop": false
+        },
+        "heavy": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 12,
+          "loop": false
+        },
+        "special": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 11,
+          "loop": false
+        },
+        "ultimate": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 10,
+          "loop": false
+        },
+        "domain": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 9,
+          "loop": false
+        }
+      }
     },
     "todo": {
-      "folder": "todo"
+      "folder": "todo",
+      "frameWidth": 310,
+      "frameHeight": 207,
+      "drawWidth": 178,
+      "drawHeight": 244,
+      "animations": {
+        "idle": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "walk": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 10,
+          "loop": true
+        },
+        "walkBack": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 9,
+          "loop": true
+        },
+        "jump": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 9,
+          "loop": false
+        },
+        "fall": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 7,
+          "loop": true
+        },
+        "dash": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 15,
+          "loop": false
+        },
+        "block": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "charge": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "light": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 14,
+          "loop": false
+        },
+        "heavy": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 12,
+          "loop": false
+        },
+        "special": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 11,
+          "loop": false
+        },
+        "ultimate": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 10,
+          "loop": false
+        },
+        "domain": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 9,
+          "loop": false
+        }
+      }
     },
     "toji": {
-      "folder": "toji"
+      "folder": "toji",
+      "frameWidth": 310,
+      "frameHeight": 207,
+      "drawWidth": 178,
+      "drawHeight": 244,
+      "animations": {
+        "idle": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "walk": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 10,
+          "loop": true
+        },
+        "walkBack": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 9,
+          "loop": true
+        },
+        "jump": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 9,
+          "loop": false
+        },
+        "fall": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 7,
+          "loop": true
+        },
+        "dash": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 15,
+          "loop": false
+        },
+        "block": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "charge": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "light": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 14,
+          "loop": false
+        },
+        "heavy": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 12,
+          "loop": false
+        },
+        "special": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 11,
+          "loop": false
+        },
+        "ultimate": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 10,
+          "loop": false
+        },
+        "domain": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 9,
+          "loop": false
+        }
+      }
     },
     "yuta": {
-      "folder": "yuta"
+      "folder": "yuta",
+      "frameWidth": 310,
+      "frameHeight": 207,
+      "drawWidth": 178,
+      "drawHeight": 244,
+      "animations": {
+        "idle": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "walk": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 10,
+          "loop": true
+        },
+        "walkBack": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 9,
+          "loop": true
+        },
+        "jump": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 9,
+          "loop": false
+        },
+        "fall": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 7,
+          "loop": true
+        },
+        "dash": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 15,
+          "loop": false
+        },
+        "block": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "charge": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "light": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 14,
+          "loop": false
+        },
+        "heavy": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 12,
+          "loop": false
+        },
+        "special": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 11,
+          "loop": false
+        },
+        "ultimate": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 10,
+          "loop": false
+        },
+        "domain": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 9,
+          "loop": false
+        }
+      }
     },
     "geto": {
-      "folder": "geto"
+      "folder": "geto",
+      "frameWidth": 310,
+      "frameHeight": 207,
+      "drawWidth": 178,
+      "drawHeight": 244,
+      "animations": {
+        "idle": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "walk": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 10,
+          "loop": true
+        },
+        "walkBack": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 9,
+          "loop": true
+        },
+        "jump": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 9,
+          "loop": false
+        },
+        "fall": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 7,
+          "loop": true
+        },
+        "dash": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 15,
+          "loop": false
+        },
+        "block": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "charge": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "light": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 14,
+          "loop": false
+        },
+        "heavy": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 12,
+          "loop": false
+        },
+        "special": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 11,
+          "loop": false
+        },
+        "ultimate": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 10,
+          "loop": false
+        },
+        "domain": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 9,
+          "loop": false
+        }
+      }
     },
     "maki": {
-      "folder": "maki"
+      "folder": "maki",
+      "frameWidth": 310,
+      "frameHeight": 207,
+      "drawWidth": 178,
+      "drawHeight": 244,
+      "animations": {
+        "idle": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "walk": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 10,
+          "loop": true
+        },
+        "walkBack": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 9,
+          "loop": true
+        },
+        "jump": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 9,
+          "loop": false
+        },
+        "fall": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 7,
+          "loop": true
+        },
+        "dash": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 15,
+          "loop": false
+        },
+        "block": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "charge": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "light": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 14,
+          "loop": false
+        },
+        "heavy": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 12,
+          "loop": false
+        },
+        "special": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 11,
+          "loop": false
+        },
+        "ultimate": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 10,
+          "loop": false
+        },
+        "domain": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 9,
+          "loop": false
+        }
+      }
     },
     "choso": {
-      "folder": "choso"
+      "folder": "choso",
+      "frameWidth": 310,
+      "frameHeight": 207,
+      "drawWidth": 178,
+      "drawHeight": 244,
+      "animations": {
+        "idle": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "walk": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 10,
+          "loop": true
+        },
+        "walkBack": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 1,
+          "fps": 9,
+          "loop": true
+        },
+        "jump": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 9,
+          "loop": false
+        },
+        "fall": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 7,
+          "loop": true
+        },
+        "dash": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 2,
+          "fps": 15,
+          "loop": false
+        },
+        "block": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "charge": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 0,
+          "fps": 6,
+          "loop": true
+        },
+        "light": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 14,
+          "loop": false
+        },
+        "heavy": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 12,
+          "loop": false
+        },
+        "special": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 11,
+          "loop": false
+        },
+        "ultimate": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 10,
+          "loop": false
+        },
+        "domain": {
+          "file": "sheet.png",
+          "frames": 4,
+          "frameWidth": 310,
+          "frameHeight": 207,
+          "row": 3,
+          "fps": 9,
+          "loop": false
+        }
+      }
     }
   },
   "stages": {}
