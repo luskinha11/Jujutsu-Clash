@@ -200,7 +200,41 @@ function loop(ts){const dt=Math.min(100,ts-last);last=ts;if(G&&!G.paused&&G.ph!=
 const go=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('#pz').classList.remove('on');$('#rs').classList.remove('on')};
 const bar=(l,v)=>`<div class="st"><span>${l}</span><i style="width:${v*100}%"></i></div>`;
 function info(h){$('#inf').innerHTML=`<h3>${h.n}</h3><small>${h.t}</small>${bar('VIDA',h.hp/125)}${bar('VELOC.',h.sp/1.3)}${bar('PODER',h.pw/1.25)}<p><b>ESPECIAL</b><br>${h.S[0]}</p><p><b>SUPREMA</b><br>${h.U[0]}</p><p><b>CLASSE</b><br>${CLN[h.k]}</p><p>${PS[h.id]||''}</p>`}
-function buildSel(){const gr=$('#gr');CH.forEach(h=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<div class="card-portrait"><img src="./assets/portraits/${h.id}.png" alt="Retrato de ${h.n}" loading="eager"></div><span>${h.n.split(' ')[0]}</span>`;const portrait=b.querySelector('img');portrait.onerror=()=>{const fallback=document.createElement('div');fallback.className='portrait-fallback';const initials=h.n.split(/\\s+/).slice(0,2).map(part=>part[0]).join('');fallback.innerHTML=`<b>${initials}</b><small>${h.n.split(' ')[0]}</small>`;portrait.replaceWith(fallback)};b.onmouseenter=b.onfocus=()=>info(h);b.onclick=()=>pickCh(h);gr.appendChild(b);h.card=b})}
+const PORTRAITS={
+ yuji:"https://jujutsukaisen.jp/images/chara_thumb1.png",
+ megumi:"https://jujutsukaisen.jp/images/chara_thumb2.png",
+ nobara:"https://jujutsukaisen.jp/images/chara_thumb3.png",
+ gojo:"https://jujutsukaisen.jp/images/chara_thumb4.png",
+ sukuna:"https://jujutsukaisen.jp/images/chara_thumb5.png",
+ todo:"https://jujutsukaisen.jp/images/episodes/28-6.jpg",
+ toji:"https://jujutsukaisen.jp/images/chara_category6/chara_thumb12_2nd.png",
+ yuta:"https://jujutsukaisen.jp/images/chara_shimetsu/chara_thumb7.png",
+ geto:"https://jujutsukaisen.jp/images/chara_thumb17.png",
+ maki:"https://jujutsukaisen.jp/images/chara_shimetsu/chara_thumb3.png",
+ choso:"https://jujutsukaisen.jp/images/chara_thumb29.png",
+ mahito:"https://jujutsukaisen.jp/images/chara_face22.jpg"
+};
+function buildSel(){
+ const gr=$('#gr');
+ CH.forEach(h=>{
+  const b=document.createElement('button');
+  b.className='card';
+  const src=PORTRAITS[h.id];
+  b.innerHTML=`<div class="card-portrait"><img src="${src||''}" alt="Retrato de ${h.n}" loading="eager" decoding="async" referrerpolicy="no-referrer"></div><span>${h.n.split(' ')[0]}</span>`;
+  const portrait=b.querySelector('img');
+  portrait.onerror=()=>{
+   const fallback=document.createElement('div');
+   fallback.className='portrait-fallback';
+   const initials=h.n.split(/\\s+/).slice(0,2).map(part=>part[0]).join('');
+   fallback.innerHTML=`<b>${initials}</b><small>${h.n.split(' ')[0]}</small>`;
+   portrait.replaceWith(fallback);
+  };
+  b.onmouseenter=b.onfocus=()=>info(h);
+  b.onclick=()=>pickCh(h);
+  gr.appendChild(b);
+  h.card=b;
+ });
+}
 function openSel(step){flow.step=step;go('sel');$('#sh').innerHTML=step?(flow.mode==='2p'?'JOGADOR 2 · ':'ADVERSÁRIO · ')+'<em>ESCOLHA</em>':'JOGADOR 1 · <em>ESCOLHA</em>';CH.forEach(h=>h.card.classList.toggle('p1',step&&h===flow.p1));info(flow.p1&&step?flow.p1:CH[3])}
 function pickCh(h){snd('ui');if(!flow.step){flow.p1=h;if(flow.mode==='tr'||flow.mode==='tu'){flow.p2=CH.find(x=>x!==h&&x.id==='sukuna')||CH[0];openStg()}else openSel(1)}else{flow.p2=h;openStg()}}
 function openStg(){go('stg')}
