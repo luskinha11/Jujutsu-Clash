@@ -101,7 +101,11 @@ function upd(f,o,i){const h=f.ch,gr=f.y<=0&&f.vy<=0,b=f.bf;f.t++;f.at++;f.inv>0&
   else if(b.U&&canUl(f))begin(f,'ul');else if(b.S&&canSp(f))begin(f,'sp');else if(b.H)begin(f,'heavy');else if(b.L)begin(f,'light');
   else if(b.u){b.u=0;f.vy=17;f.y=1;f.st='jump';f.t=0;f.vx=dir*4.5*h.sp;snd('jp');f===G.a&&T.jump++}
   else if(i.d){f.st='block';f.vx*=.6;f===G.a&&T.block++}
-  else{f.vx+=(dir*4.8*h.sp-f.vx)*(dir?.4:.3);f.st=dir?'walk':'idle';if(dir&&f===G.a)T.walk++}}
+  else{
+   if(dir)f.vx+=(dir*4.8*h.sp-f.vx)*.4;
+   else{f.vx*=.52;if(Math.abs(f.vx)<.12)f.vx=0}
+   f.st=dir?'walk':'idle';if(dir&&f===G.a)T.walk++
+  }}
   else f.vx=cl(f.vx+dir*.2,-6.5*h.sp,6.5*h.sp)}
  else if(f.st==='dash'){f.vx*=.92;if(f.t>9&&(b.H||b.L))begin(f,b.H?'heavy':'light');else if(f.t>=18)f.st='idle'}
  else if(f.st==='hurt'){f.vx*=.9;if(f.t>=f.hs&&f.y<=0)f.st='idle'}
@@ -167,14 +171,35 @@ function drawMahito(f){
  c.strokeStyle='#b49baa';c.lineWidth=1;c.beginPath();for(let y=-133;y<-91;y+=10){c.moveTo(-19,y);c.lineTo(-12,y+3);c.moveTo(19,y);c.lineTo(12,y+3)}c.stroke();
  c.restore();
 }
-function drawF(f){const h=f.ch,a=f.st==='jump'&&f.vy<0?'jump':f.st,im=pickIm(h,a);if(!im){if(h.id==='mahito')drawMahito(f);return;}const n=Math.max(1,Math.round(im.naturalWidth/h.fw)),k=235*h.s/(h.bot-h.top),dh=h.fh*k,dw=h.fw*k;let i;
- if(M[a]||a==='dash')i=Math.min(n-1,Math.floor(f.t/(M[a]?M[a].d:18)*n));else if(a==='jump')i=Math.min(n-1,f.t>>3);else i=Math.floor(f.at/(a==='walk'?6:9))%n;
+function drawF(f){
+ const h=f.ch,a=f.st==='jump'&&f.vy<0?'jump':f.st,im=pickIm(h,a);
+ if(!im){if(h.id==='mahito')drawMahito(f);return}
+ const n=Math.max(1,Math.round(im.naturalWidth/h.fw)),k=235*h.s/(h.bot-h.top),dh=h.fh*k,dw=h.fw*k;let i=0;
+ // Idle usa sempre a mesma pose. A tira pode ter quadros com offsets diferentes;
+ // alterná-los faz o personagem parecer caminhar sem receber comando.
+ if(a==='idle')i=0;
+ else if(M[a]||a==='dash')i=Math.min(n-1,Math.floor(f.t/(M[a]?M[a].d:18)*n));
+ else if(a==='jump')i=Math.min(n-1,f.t>>3);
+ else if(a==='walk')i=Math.floor(f.at/6)%n;
+ else i=Math.min(n-1,Math.floor(f.t/8));
+
+ const resting=f.st==='idle'&&f.y<=0&&Math.abs(f.vx)<.12;
+ const breath=resting?Math.sin(f.at*.055)*1.05:0;
+ const breathScale=resting?1+Math.sin(f.at*.055)*.0025:1;
  c.fillStyle='#0008';c.beginPath();c.ellipse(f.x,GY+4,Math.max(20,52-f.y/6),10,0,0,7);c.fill();
- c.save();c.translate(f.x,GY-f.y+(dh-h.bot*k)+4);if(f.st==='ko')c.rotate(-f.face*Math.min(1.45,f.t*.09));else if(f.st==='hurt')c.rotate(-f.face*.12);
- if(f.st==='light'||f.st==='heavy'||f.st==='sp')c.translate(f.face*Math.sin(f.t/M[f.st].d*Math.PI)*22,0);if(f.st==='block')c.scale(1,.94);
- c.scale(f.face,1);if(f.st==='dash')c.globalAlpha=.65;if(f.st==='hurt'&&f.t<5)c.filter='brightness(2.2)';
+ c.save();
+ c.translate(f.x,GY-f.y+(dh-h.bot*k)+4+breath);
+ if(f.st==='ko')c.rotate(-f.face*Math.min(1.45,f.t*.09));
+ else if(f.st==='hurt')c.rotate(-f.face*.12);
+ if(f.st==='light'||f.st==='heavy'||f.st==='sp')c.translate(f.face*Math.sin(f.t/M[f.st].d*Math.PI)*22,0);
+ if(f.st==='block')c.scale(1,.94);
+ c.scale(f.face,breathScale);
+ if(f.st==='dash')c.globalAlpha=.65;
+ if(f.st==='hurt'&&f.t<5)c.filter='brightness(2.2)';
  if(f.en>=100&&G.ph==='fight'){c.shadowColor=f.ch.U[1];c.shadowBlur=14+6*Math.sin(f.at/5)}
- c.drawImage(im,i*h.fw,0,h.fw,h.fh,-h.cx*k,-dh,dw,dh);c.restore();c.filter='none'}
+ c.drawImage(im,i*h.fw,0,h.fw,h.fh,-h.cx*k,-dh,dw,dh);
+ c.restore();c.filter='none'
+}
 function drawP(p){const g=c.createLinearGradient(p.x,0,p.x-Math.sign(p.vx)*p.w,0);g.addColorStop(0,'#fff');g.addColorStop(.25,p.col);g.addColorStop(1,'transparent');c.globalCompositeOperation='lighter';c.fillStyle=g;c.beginPath();c.ellipse(p.x-Math.sign(p.vx)*p.w/2,p.y,p.w/2,p.h/2,0,0,7);c.fill();glow(p.x,p.y,p.h*.9,p.col,.8);c.globalCompositeOperation='source-over'}
 const txt=(s,x,y,sz,col,al='center')=>{c.font=`${sz}px ${FN}`;c.textAlign=al;c.lineWidth=sz/9;c.strokeStyle='#000';c.lineJoin='round';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)};
 function hud(){const g=G;[g.a,g.b].forEach((f,i)=>{const L=!i,x0=L?60:W-60,bw=520,fx=(r,y,w,hh)=>c.fillRect(L?x0:x0-w*r,y,w*r,hh);c.fillStyle='#000b';c.fillRect(L?x0-4:x0-bw-4,30,bw+8,36);c.fillStyle='#fff';fx(Math.max(0,f.chip/f.mh),34,bw,28);const q=f.hp/f.mh,gr=c.createLinearGradient(x0,0,x0+bw*(L?1:-1),0);gr.addColorStop(0,q>.3?'#ffd24a':'#ff3b3b');gr.addColorStop(1,q>.3?'#e8264b':'#a00');c.fillStyle=gr;fx(Math.max(0,q),34,bw,28);
