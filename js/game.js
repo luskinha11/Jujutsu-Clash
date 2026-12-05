@@ -108,13 +108,28 @@ const UL={
  choso:{kind:"supernova",range:570,damage:35,kb:13,st:32,color:"#ff5266"},
  mahito:{kind:"perfection",range:500,damage:35,kb:12,st:32,color:"#9ccfe1"}
 };
+const UL_IDS=["yuji","megumi","nobara","gojo","sukuna","todo","toji","yuta","geto","maki","choso","mahito"];
+const UL_SPRITES={};
+UL_IDS.forEach(id=>{const im=new Image();im.onload=()=>{im.loadedOK=true};im.onerror=()=>{im.failed=true};im.src="assets/effects/ultimates/"+id+".png?v=1";UL_SPRITES[id]=im});
 function runUltimate(f,o,t){
  const spec=UL[f.ch.id]||UL.yuji;
- if(t===8&&!f.ultFx){f.ultFx=1;const center=["shrine","chimera","uzumaki","perfection"].includes(spec.kind)?(f.x+o.x)*.5:f.x+f.face*92;G.fx.push({kind:spec.kind,x:center,y:f.y+116,face:f.face,t:0,dur:92,color:spec.color,owner:f});G.sh=set.shk?Math.max(G.sh,5):0;spark(f.x+f.face*45,f.y+100,spec.color,16,10)}
+ if(t===8&&!f.ultFx){f.ultFx=1;const center=["shrine","chimera","uzumaki","perfection"].includes(spec.kind)?(f.x+o.x)*.5:f.x+f.face*92;G.fx.push({kind:spec.kind,x:center,y:f.y+116,face:f.face,t:0,dur:92,color:spec.color,owner:f,isUltimate:true});G.sh=set.shk?Math.max(G.sh,5):0;spark(f.x+f.face*45,f.y+100,spec.color,16,10)}
  if(t===43&&!f.hit){f.hit=1;if(Math.abs(o.x-f.x)<=spec.range&&Math.abs(o.y-f.y)<185)dmg(f,o,{dmg:spec.damage,kb:spec.kb,st:spec.st,en:0,lau:spec.kind==="blackFlash"||spec.kind==="greenImpact"},spec.damage)}
 }
 function drawUltimateFX(fx){
  const p=Math.min(1,fx.t/fx.dur),fade=Math.min(1,p*8,(1-p)*5),ease=1-Math.pow(1-p,3),x=fx.x,y=GY-fx.y,face=fx.face||1,col=fx.color||"#fff";
+ // Optional authored sprite strips: 4 frames per character. Vector effects below remain the fallback.
+ if(fx.isUltimate&&fx.owner&&UL_SPRITES[fx.owner.ch.id]){
+  const im=UL_SPRITES[fx.owner.ch.id];
+  if(im.complete&&im.naturalWidth>=1024&&im.naturalHeight>=128){
+   const pos=Math.min(3,fx.t/12),f0=Math.floor(pos),f1=Math.min(3,f0+1),mix=Math.min(.34,(pos-f0)*.34);
+   const wide=["purple","shrine","uzumaki"].includes(fx.kind),dw=wide?650:455,dh=dw/2;
+   c.save();c.translate(x,y);c.globalCompositeOperation="lighter";c.globalAlpha=fade*(1-mix);
+   c.drawImage(im,f0*256,0,256,128,-dw/2,-dh/2,dw,dh);
+   if(mix>0){c.globalAlpha=fade*mix;c.drawImage(im,f1*256,0,256,128,-dw/2,-dh/2,dw,dh)}
+   c.restore();return;
+  }
+ }
  c.save();c.translate(x,y);c.globalCompositeOperation="screen";c.globalAlpha=Math.max(0,fade);
  const ring=(r,w,color=col,alpha=1)=>{c.globalAlpha=fade*alpha;c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.ellipse(0,0,r*1.25,r*.42,0,0,Math.PI*2);c.stroke()};
  const ray=(a,l,w,color=col)=>{c.save();c.rotate(a);c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(0,0);c.lineTo(l,0);c.stroke();c.restore()};
