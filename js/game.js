@@ -10,7 +10,7 @@ const CH=[
 D('yuji','YUJI ITADORI','Recipiente de Sukuna','#ff8a3c',105,1.05,1.05,['Punho Divergente','lunge'],['Flash Negro','#ff3b2e'],{fw:256,fh:426,f:['idle']}),
 D('megumi','MEGUMI FUSHIGURO','Dez Sombras','#6a7bff',95,1,.95,['Cão Divino','twin'],['Jardim das Sombras','#6a5bff'],{fw:256,fh:256,f:['idle','walk','jump','dash','special','domain'],m:{ul:'domain'}}),
 D('nobara','NOBARA KUGISAKI','Ressonância','#ff6fae',92,1.05,1,['Pregos Ressonantes','multi'],['Hairpin','#ff9ccc']),
-D('gojo','SATORU GOJO','O Mais Forte','#4aa3ff',100,1,1.1,['Azul: Lapso','pull'],['Roxo Imaginário','#b86bff'],{fw:256,fh:256,s:1.06,f:['idle','walk','jump','red','blue','purple','domain','crouch'],m:{light:'red',heavy:'purple',sp:'blue',ul:'purple',block:'crouch'}}),
+D('gojo','SATORU GOJO','O Mais Forte','#4aa3ff',100,1,1.1,['Azul: Lapso','pull'],['Roxo Imaginário','#b86bff'],{fw:256,fh:256,s:1,f:['idle','walk','jump'],m:{}}),
 D('sukuna','RYOMEN SUKUNA','Rei das Maldições','#ff2a3a',110,1,1.2,['Desmantelar','slash3'],['Santuário Malevolente','#ff2a3a']),
 D('todo','AOI TODO','Boogie Woogie','#ffd24a',120,.9,1.15,['Boogie Woogie','tp'],['Black Flash','#ffd24a'],{s:1.1}),
 D('toji','TOJI FUSHIGURO','Assassino de Feiticeiros','#cfd8e3',125,1.3,1.1,['Lança Invertida','hook'],['Corrente Infinita','#cfd8e3'],{s:1.04}),
@@ -268,15 +268,19 @@ function drawMahito(f){
 function drawF(f){
  const h=f.ch;
  const action=f.st==='jump'&&f.vy<0?'jump':f.st;
- const im=pickIm(h,action);
+ // Gojo keeps one consistent body appearance while using techniques.
+ // The separate red/blue/purple sheets had different proportions and looked
+ // like a second, larger skin being drawn over his normal sprite.
+ const spriteAction=h.id==='gojo'&&!['walk','jump','dash'].includes(action)?'idle':action;
+ const im=pickIm(h,spriteAction);
  if(!im){if(h.id==='mahito')drawMahito(f);return}
 
  const frameCount=Math.max(1,Math.floor(im.naturalWidth/h.fw));
  const scale=235*h.s/(h.bot-h.top),drawH=h.fh*scale,drawW=h.fw*scale;
  const rates={walk:10,dash:14,jump:12,light:16,heavy:12,sp:13,ul:10,hurt:12,block:7,charge:7};
- const looping=action==='walk'||action==='dash';
- const animated=['walk','dash','jump','light','heavy','sp','ul','hurt'].includes(action);
- const rate=rates[action]||10;
+ const looping=spriteAction==='walk'||spriteAction==='dash';
+ const animated=['walk','dash','jump','light','heavy','sp','ul','hurt'].includes(spriteAction);
+ const rate=rates[spriteAction]||10;
  const clock=looping?f.at:f.t;
  // Choose one complete cel only. Blending two different body poses caused
  // the duplicate/ghost character seen in the Toji recording.
@@ -339,6 +343,13 @@ function drawF(f){
  if(f.st==='charge'&&f.k!=='rc'){
   const pulse=38+Math.sin(f.at*.18)*5;
   glow(f.x,GY-f.y-112,pulse,f.ch.col,.4);
+ }
+ // Technique tint is an aura, not an alternate character skin.
+ if(h.id==='gojo'&&['light','heavy','sp','ul'].includes(f.st)){
+  const powerColor=f.st==='sp'?'#55baff':f.st==='ul'?'#ad78ff':f.st==='heavy'?'#a879ff':'#ff7488';
+  const radius=f.st==='ul'?34:f.st==='sp'?27:18;
+  const opacity=f.st==='ul'?.20:f.st==='sp'?.17:.11;
+  glow(f.x+f.face*38,GY-f.y-126,radius,powerColor,opacity);
  }
 }
 function drawP(p){
