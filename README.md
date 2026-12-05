@@ -1,43 +1,20 @@
-# Jujutsu Clash
+# Jujutsu Clash — Cursed Arena (fan game)
 
-Jogo de luta 2D de fã, inspirado no universo de Jujutsu Kaisen. Projeto independente, sem afiliação oficial.
+Jogo de luta 2D em HTML5 Canvas. Abra `index.html` no navegador (ou use Live Server no VS Code).
 
-## Como executar
-1. Baixe ou clone o repositório.
-2. Abra a pasta no VS Code.
-3. Abra `index.html` com a extensão Live Server (ou abra o arquivo diretamente no navegador).
-4. Clique em **Entrar na arena**, escolha um personagem e lute contra a CPU.
-
-## Personagens
-- Satoru Gojo
-- Yuji Itadori
-- Megumi Fushiguro
-- Nobara Kugisaki
-- Ryomen Sukuna
-- Aoi Todo
+## Conteúdo
+- 11 personagens: Yuji, Megumi, Nobara, Gojo, Sukuna, Todo, Toji, Yuta, Geto, Maki, Choso
+- 5 mapas animados com parallax: Shibuya, Escola Jujutsu, Colônia, Santuário, Vazio Infinito
+- Modos: VS CPU, 2 Jogadores, Tutorial guiado, Modo Treino (boneco: parado/defende/pula/CPU)
+- Menu, seleção de personagem, seleção de mapa, configurações (dificuldade, tempo, rounds, tremor, música, volume), controles
+- Técnica especial e suprema únicas por personagem, combos, defesa, dash, hitstop, câmera tremendo, sons sintetizados
 
 ## Controles
-| Tecla | Ação |
-|---|---|
-| A / D | Andar |
-| W | Pular |
-| S | Defender |
-| J | Ataque rápido |
-| K | Ataque forte |
-| L | Técnica especial |
-| U | Técnica suprema (70 de energia) |
-| Shift | Dash |
-| Esc | Pausar |
+P1: A/D mover, W pular, S defender, J rápido, K forte, L especial (30), U suprema (100), Shift dash
+P2: setas, N rápido, M forte, vírgula especial, ponto suprema, / dash
+Esc pausa. No treino: T muda o boneco, R reposiciona.
 
-Também existem botões de toque para movimentação e ataques em telas menores.
-
-## Recursos
-- Menu inicial e guia de controles.
-- Seleção de seis personagens com atributos.
-- Arena 2D com cenários variados.
-- Combate contra CPU, vida, energia, cronômetro, defesa, dash, pulo e combos.
-- Técnicas especiais e supremas com efeitos visuais.
-- Arte procedural original desenhada no Canvas e CSS, sem reutilizar sprites de terceiros.
-
-## Observações
-Este é um protótipo jogável em evolução. Os personagens e referências pertencem aos respectivos titulares. As artes do protótipo são formas originais simplificadas, não sprites oficiais.
+## Como modificar
+- `js/game.js`: lista `CH` (personagens, vida/velocidade/poder, nomes de golpes), `ST` (mapas), `M` (dano/tempo dos golpes)
+- Sprites em `assets/sprites/<id>/` (idle, walk, dash, attack...). Os valores `BB` guardam a área útil de cada sprite.
+- Para trocar um mapa por imagem: substitua a função `d` do mapa por `c.drawImage(...)`.
