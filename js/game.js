@@ -4,20 +4,21 @@ const FN='Impact,"Arial Black",sans-serif',cl=(v,a,b)=>Math.min(b,Math.max(a,v))
 let set={dif:1,time:99,rnd:2,vol:.6,shk:1,mus:1};try{Object.assign(set,JSON.parse(localStorage.jjk||'{}'))}catch(e){}
 const save=()=>{try{localStorage.jjk=JSON.stringify(set)}catch(e){}};
 /* ===== PERSONAGENS (S=técnica especial [nome,tipo]; U=suprema [nome,cor]; m=mapa de animações) ===== */
-const BB={yuji:{top:61,bot:360,cx:128},megumi:{top:23,bot:223,cx:127},nobara:{top:24,bot:196,cx:177},gojo:{top:69,bot:218,cx:140},sukuna:{top:10,bot:199,cx:172},todo:{top:11,bot:198,cx:175},toji:{top:19,bot:198,cx:172},yuta:{top:19,bot:197,cx:167},geto:{top:14,bot:198,cx:173},maki:{top:8,bot:198,cx:163},choso:{top:7,bot:196,cx:168}};
+const BB={yuji:{top:61,bot:360,cx:128},megumi:{top:23,bot:223,cx:127},nobara:{top:24,bot:196,cx:177},gojo:{top:69,bot:218,cx:140},sukuna:{top:10,bot:199,cx:172},todo:{top:11,bot:198,cx:175},toji:{top:19,bot:198,cx:172},yuta:{top:19,bot:197,cx:167},geto:{top:14,bot:198,cx:173},maki:{top:8,bot:198,cx:163},choso:{top:7,bot:196,cx:168},mahito:{top:12,bot:208,cx:156}};
 const A4=['idle','walk','dash','attack'],D=(id,n,t,col,hp,sp,pw,S,U,x={})=>Object.assign({id,n,t,col,hp,sp,pw,S,U,fw:312,fh:208,s:1,f:A4,m:{}},x,BB[id]);
 const CH=[
 D('yuji','YUJI ITADORI','Recipiente de Sukuna','#ff8a3c',105,1.05,1.05,['Punho Divergente','lunge'],['Flash Negro','#ff3b2e'],{fw:256,fh:426,f:['idle']}),
 D('megumi','MEGUMI FUSHIGURO','Dez Sombras','#6a7bff',95,1,.95,['Cão Divino','twin'],['Jardim das Sombras','#6a5bff'],{fw:256,fh:256,f:['idle','walk','jump','dash','special','domain'],m:{ul:'domain'}}),
 D('nobara','NOBARA KUGISAKI','Ressonância','#ff6fae',92,1.05,1,['Pregos Ressonantes','multi'],['Hairpin','#ff9ccc']),
-D('gojo','SATORU GOJO','O Mais Forte','#4aa3ff',100,1,1.1,['Azul: Lapso','pull'],['Roxo Imaginário','#b86bff'],{fw:256,fh:256,s:1.06,f:['idle','walk','jump','red','blue','purple','domain','crouch'],m:{light:'red',heavy:'purple',sp:'blue',ul:'domain',block:'crouch'}}),
+D('gojo','SATORU GOJO','O Mais Forte','#4aa3ff',100,1,1.1,['Azul: Lapso','pull'],['Roxo Imaginário','#b86bff'],{fw:256,fh:256,s:1.06,f:['idle','walk','jump','red','blue','purple','domain','crouch'],m:{light:'red',heavy:'purple',sp:'blue',ul:'purple',block:'crouch'}}),
 D('sukuna','RYOMEN SUKUNA','Rei das Maldições','#ff2a3a',110,1,1.2,['Desmantelar','slash3'],['Santuário Malevolente','#ff2a3a']),
 D('todo','AOI TODO','Boogie Woogie','#ffd24a',120,.9,1.15,['Boogie Woogie','tp'],['Black Flash','#ffd24a'],{s:1.1}),
 D('toji','TOJI FUSHIGURO','Assassino de Feiticeiros','#cfd8e3',125,1.3,1.1,['Lança Invertida','hook'],['Corrente Infinita','#cfd8e3'],{s:1.04}),
 D('yuta','YUTA OKKOTSU','Rika','#7fe3ff',100,1.05,1.05,['Corte de Rika','beam'],['Amor Verdadeiro','#7fe3ff']),
 D('geto','SUGURU GETO','Manipulação de Maldições','#8e63ff',100,1,1,['Dragão Uzumaki','aoe'],['Uzumaki','#8e63ff']),
 D('maki','MAKI ZENIN','Restrição Celestial','#7bd88f',115,1.2,1.1,['Lança Corrente','lunge'],['Golpe Final','#7bd88f']),
-D('choso','CHOSO','Sangue Perfurante','#ff2438',100,1,1.05,['Piercing Blood','beam'],['Supernova','#ff2438'])];
+D('choso','CHOSO','Sangue Perfurante','#ff2438',100,1,1.05,['Piercing Blood','beam'],['Supernova','#ff2438']),
+D('mahito','MAHITO','Espírito Amaldiçoado · Transfiguração','#9ac4d5',100,1.02,1.12,['Transfiguração Ociosa','aoe'],['Autoencarnação da Perfeição','#9b80cf'],{f:[]})];
 const CLS={toji:'rc',maki:'rc',yuji:'cb',todo:'cb'},CLN={ce:'FEITICEIRO · usa energia amaldiçoada',rc:'RESTRIÇÃO CELESTIAL · sem energia amaldiçoada',cb:'COMBATENTE · Black Flash'},PS={gojo:'Infinito: defender anula o dano (gasta energia). Só Restrição Celestial atravessa.',toji:'Fúria no lugar de energia, especial por recarga, resiste 20% a projéteis e ignora o Azul.',maki:'Fúria no lugar de energia, especial por recarga, resiste 20% a projéteis e ignora o Azul.',yuji:'Black Flash: golpes fortes têm chance de crítico x2.6.',todo:'Black Flash: golpes fortes têm chance de crítico x2.6.'};
 CH.forEach(h=>{h.k=CLS[h.id]||'ce'});
 const IM={};let loaded=0,total=0;
@@ -132,7 +133,41 @@ function step(){const g=G,a=g.a,b=g.b;g.fr++;if(g.stop>0){g.stop--;return}if(g.h
  if(g.ph==='fight'&&!g.tr&&set.time&&++g.f60>=60){g.f60=0;if(--g.tm<=0)timeUp()}
  if(g.ph==='ko'){g.pt++;if(g.pt>170)nextRound()}}
 /* ===== DESENHO ===== */
-function drawF(f){const h=f.ch,a=f.st==='jump'&&f.vy<0?'jump':f.st,im=pickIm(h,a);if(!im)return;const n=Math.max(1,Math.round(im.naturalWidth/h.fw)),k=235*h.s/(h.bot-h.top),dh=h.fh*k,dw=h.fw*k;let i;
+function drawMahito(f){
+ const moving=f.st==='walk'||f.st==='dash',attacking=f.st==='light'||f.st==='heavy'||f.st==='sp'||f.st==='ul';
+ const phase=f.at*.34,step=moving?Math.sin(phase)*11:0;
+ const bob=moving?Math.abs(Math.sin(phase))*-2:f.st==='idle'?Math.sin(f.at*.075)*1.5:0;
+ c.save();c.translate(f.x,GY-f.y+bob);c.scale(f.face,1);
+ if(attacking)c.translate(5+Math.sin(f.t*.18)*7,0);
+ if(f.st==='hurt')c.rotate(-.12);if(f.st==='ko')c.rotate(-Math.min(1.2,f.t*.06));
+ // Sombra e pernas
+ c.fillStyle='#0008';c.beginPath();c.ellipse(0,4,34,8,0,0,Math.PI*2);c.fill();
+ c.strokeStyle='#161323';c.lineWidth=13;c.lineCap='round';
+ c.beginPath();c.moveTo(-10,-82);c.lineTo(-15-step,-35);c.lineTo(-19-step,-8);
+ c.moveTo(10,-82);c.lineTo(15+step,-35);c.lineTo(20+step,-8);c.stroke();
+ c.fillStyle='#11101a';c.beginPath();c.ellipse(-20-step,-7,13,6,-.08,0,Math.PI*2);c.ellipse(20+step,-7,13,6,.08,0,Math.PI*2);c.fill();
+ // Casaco assimétrico e torso
+ c.fillStyle='#403651';c.beginPath();c.moveTo(-23,-151);c.quadraticCurveTo(-39,-140,-31,-108);c.lineTo(-24,-78);c.lineTo(24,-78);c.lineTo(31,-108);c.quadraticCurveTo(39,-140,23,-151);c.closePath();c.fill();
+ c.fillStyle='#252033';c.beginPath();c.moveTo(-8,-148);c.lineTo(0,-126);c.lineTo(9,-148);c.lineTo(19,-82);c.lineTo(-18,-82);c.closePath();c.fill();
+ c.strokeStyle='#9c8aa8';c.lineWidth=2;c.beginPath();c.moveTo(-20,-141);c.lineTo(-12,-121);c.lineTo(-18,-93);c.moveTo(20,-141);c.lineTo(12,-121);c.lineTo(18,-93);c.stroke();
+ // Braços com mangas
+ c.fillStyle='#4d4162';c.beginPath();c.moveTo(-22,-145);c.lineTo(-37,-136);c.lineTo(-44,-111);c.lineTo(-31,-105);c.lineTo(-17,-126);c.closePath();c.moveTo(22,-145);c.lineTo(37,-136);c.lineTo(44,-111);c.lineTo(31,-105);c.lineTo(17,-126);c.closePath();c.fill();
+ c.fillStyle='#d8b9ac';c.beginPath();c.ellipse(-37,-106,7,9,-.2,0,Math.PI*2);c.ellipse(37,-106,7,9,.2,0,Math.PI*2);c.fill();
+ // Pescoço e rosto
+ c.fillStyle='#d8b9ac';c.fillRect(-7,-164,14,17);c.beginPath();c.ellipse(0,-184,22,26,0,0,Math.PI*2);c.fill();
+ c.fillStyle='#272235';c.beginPath();c.moveTo(-22,-190);c.quadraticCurveTo(-18,-217,2,-214);c.quadraticCurveTo(24,-214,23,-187);c.lineTo(15,-195);c.lineTo(8,-183);c.lineTo(1,-198);c.lineTo(-8,-183);c.lineTo(-16,-196);c.closePath();c.fill();
+ // Cabelo longo azul-acinzentado
+ c.fillStyle='#9ba7bc';c.beginPath();c.moveTo(-18,-198);c.lineTo(-30,-185);c.lineTo(-27,-154);c.lineTo(-17,-143);c.lineTo(-18,-178);c.lineTo(-8,-188);c.lineTo(0,-176);c.lineTo(8,-190);c.lineTo(18,-178);c.lineTo(19,-146);c.lineTo(29,-158);c.lineTo(30,-190);c.lineTo(18,-211);c.lineTo(0,-220);c.lineTo(-18,-210);c.closePath();c.fill();
+ c.fillStyle='#64718a';c.beginPath();c.moveTo(-18,-201);c.lineTo(-25,-225);c.lineTo(-10,-214);c.lineTo(-4,-231);c.lineTo(5,-214);c.lineTo(18,-228);c.lineTo(16,-207);c.lineTo(5,-197);c.closePath();c.fill();
+ // Olhos, sorriso discreto e costuras características
+ c.strokeStyle='#48343d';c.lineWidth=2;c.beginPath();c.moveTo(-14,-184);c.lineTo(-5,-182);c.moveTo(5,-182);c.lineTo(14,-184);c.moveTo(-5,-168);c.quadraticCurveTo(1,-165,7,-169);c.stroke();
+ c.fillStyle='#25202b';c.fillRect(-11,-184,5,2);c.fillRect(7,-184,5,2);
+ c.strokeStyle='#70505b';c.lineWidth=1.5;c.beginPath();c.moveTo(-19,-178);c.lineTo(-12,-174);c.lineTo(-17,-168);c.moveTo(13,-174);c.lineTo(19,-179);c.moveTo(-13,-147);c.lineTo(-5,-142);c.lineTo(3,-146);c.moveTo(7,-143);c.lineTo(15,-148);c.stroke();
+ // Costuras no casaco
+ c.strokeStyle='#b49baa';c.lineWidth=1;c.beginPath();for(let y=-133;y<-91;y+=10){c.moveTo(-19,y);c.lineTo(-12,y+3);c.moveTo(19,y);c.lineTo(12,y+3)}c.stroke();
+ c.restore();
+}
+function drawF(f){const h=f.ch,a=f.st==='jump'&&f.vy<0?'jump':f.st,im=pickIm(h,a);if(!im){if(h.id==='mahito')drawMahito(f);return;}const n=Math.max(1,Math.round(im.naturalWidth/h.fw)),k=235*h.s/(h.bot-h.top),dh=h.fh*k,dw=h.fw*k;let i;
  if(M[a]||a==='dash')i=Math.min(n-1,Math.floor(f.t/(M[a]?M[a].d:18)*n));else if(a==='jump')i=Math.min(n-1,f.t>>3);else i=Math.floor(f.at/(a==='walk'?6:9))%n;
  c.fillStyle='#0008';c.beginPath();c.ellipse(f.x,GY+4,Math.max(20,52-f.y/6),10,0,0,7);c.fill();
  c.save();c.translate(f.x,GY-f.y+(dh-h.bot*k)+4);if(f.st==='ko')c.rotate(-f.face*Math.min(1.45,f.t*.09));else if(f.st==='hurt')c.rotate(-f.face*.12);
@@ -165,8 +200,7 @@ function loop(ts){const dt=Math.min(100,ts-last);last=ts;if(G&&!G.paused&&G.ph!=
 const go=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('#pz').classList.remove('on');$('#rs').classList.remove('on')};
 const bar=(l,v)=>`<div class="st"><span>${l}</span><i style="width:${v*100}%"></i></div>`;
 function info(h){$('#inf').innerHTML=`<h3>${h.n}</h3><small>${h.t}</small>${bar('VIDA',h.hp/125)}${bar('VELOC.',h.sp/1.3)}${bar('PODER',h.pw/1.25)}<p><b>ESPECIAL</b><br>${h.S[0]}</p><p><b>SUPREMA</b><br>${h.U[0]}</p><p><b>CLASSE</b><br>${CLN[h.k]}</p><p>${PS[h.id]||''}</p>`}
-function buildSel(){const gr=$('#gr');CH.forEach(h=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<canvas width="118" height="120"></canvas><span>${h.n.split(' ')[0]}</span>`;b.onmouseenter=b.onfocus=()=>info(h);b.onclick=()=>pickCh(h);gr.appendChild(b);h.cardCv=b.firstChild;h.card=b});
- const t=setInterval(()=>{CH.forEach(h=>{const im=pickIm(h,'idle');if(!im||h.drawn)return;h.drawn=1;const q=h.cardCv.getContext('2d'),ch=(h.bot-h.top)*.5,cw=ch*118/120;q.drawImage(im,Math.max(0,h.cx-cw/2),h.top-3,cw,ch,0,0,118,120)});if(CH.every(h=>h.drawn))clearInterval(t)},300)}
+function buildSel(){const gr=$('#gr');CH.forEach(h=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<div class="card-portrait"><img src="assets/portraits/${h.id}.png" alt="Retrato de ${h.n}" loading="eager"></div><span>${h.n.split(' ')[0]}</span>`;b.onmouseenter=b.onfocus=()=>info(h);b.onclick=()=>pickCh(h);gr.appendChild(b);h.card=b})}
 function openSel(step){flow.step=step;go('sel');$('#sh').innerHTML=step?(flow.mode==='2p'?'JOGADOR 2 · ':'ADVERSÁRIO · ')+'<em>ESCOLHA</em>':'JOGADOR 1 · <em>ESCOLHA</em>';CH.forEach(h=>h.card.classList.toggle('p1',step&&h===flow.p1));info(flow.p1&&step?flow.p1:CH[3])}
 function pickCh(h){snd('ui');if(!flow.step){flow.p1=h;if(flow.mode==='tr'||flow.mode==='tu'){flow.p2=CH.find(x=>x!==h&&x.id==='sukuna')||CH[0];openStg()}else openSel(1)}else{flow.p2=h;openStg()}}
 function openStg(){go('stg')}
