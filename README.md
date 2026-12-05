@@ -3,7 +3,7 @@
 Jogo de luta 2D em HTML5 Canvas. Abra `index.html` no navegador (ou use Live Server no VS Code).
 
 ## Conteúdo
-- 11 personagens: Yuji, Megumi, Nobara, Gojo, Sukuna, Todo, Toji, Yuta, Geto, Maki, Choso
+- 12 personagens: Yuji, Megumi, Nobara, Gojo, Sukuna, Todo, Toji, Yuta, Geto, Maki, Choso e Mahito
 - 5 mapas animados com parallax: Shibuya, Escola Jujutsu, Colônia, Santuário, Vazio Infinito
 - Modos: VS CPU, 2 Jogadores, Tutorial guiado, Modo Treino (boneco: parado/defende/pula/CPU)
 - Menu, seleção de personagem, seleção de mapa, configurações (dificuldade, tempo, rounds, tremor, música, volume), controles
@@ -31,3 +31,8 @@ Buffer de comandos (9 frames), aceleração/frenagem suaves, dash cancelável em
 ## Trocar sprites e mapas
 - Mapas: coloque `assets/stages/stage-1.png` ... `stage-5.png` (horizontal, ~1920x1080). Se o arquivo existir, substitui o mapa desenhado no código.
 - Sprites: pasta `assets/sprites/<id>/`. Cada arquivo é uma tira horizontal com quadros do mesmo tamanho do personagem (`fw`/`fh` em `CH`). Nomes reconhecidos: idle, walk, jump, dash, attack, light, heavy, sp, ul, block, hurt, ko. Adicione o nome na lista `f` do personagem em `js/game.js` e rode as medidas (campo `BB`) se o desenho mudar de tamanho.
+
+
+## Retratos de seleção
+- Retratos dedicados em `assets/portraits/<id>.png`, separados das sprites de gameplay.
+- Personagem adicional: Mahito, com visual próprio em Canvas enquanto recebe uma spritesheet dedicada.
