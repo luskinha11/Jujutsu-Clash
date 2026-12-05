@@ -61,7 +61,7 @@ const mk=(h,x,face)=>({ch:h,x,y:0,vx:0,vy:0,face,hp:h.hp,mh:h.hp,chip:h.hp,en:20
 function start(){for(const k in pr)pr[k]=0;const m=flow.mode,tr=m==='tr'||m==='tu';T={walk:0,jump:0,block:0,dash:0,charge:0,light:0,heavy:0,sp:0,ul:0,end:0};
  G={mode:m,tr,a:mk(flow.p1,380,1),b:mk(flow.p2,900,-1),sg:flow.stage,pr:[],pa:[],rg:[],fx:[],fr:0,hs:0,stop:0,slow:0,sh:0,ph:'intro',pt:0,rd:1,tm:set.time||99,f60:0,cbT:0,paused:false,dm:0,ti:0,tb:0,last:0,mx:0,ban:null};
  $$('.scr,.ov').forEach(s=>s.classList.remove('on'));snd('ok')}
-function reset(){const g=G;[g.a,g.b].forEach((f,i)=>{Object.assign(f,{x:i?900:380,y:0,vx:0,vy:0,face:i?-1:1,hp:f.mh,chip:f.mh,en:20,st:'idle',t:0,hit:0,cb:0,inv:0,hs:0,n:0,scd:0,bf:{}});});g.pr=[];g.pa=[];g.rg=[];g.fx=[];g.ph='intro';g.pt=0;g.tm=set.time||99;g.slow=0}
+function reset(){const g=G;[g.a,g.b].forEach((f,i)=>{Object.assign(f,{x:i?900:380,y:0,vx:0,vy:0,face:i?-1:1,hp:f.mh,chip:f.mh,en:20,st:'idle',t:0,at:0,hit:0,cb:0,inv:0,hs:0,n:0,scd:0,ultFx:0,bf:{}});});g.pr=[];g.pa=[];g.rg=[];g.fx=[];g.ph='intro';g.pt=0;g.tm=set.time||99;g.slow=0}
 const canSp=f=>f.k==='rc'?f.scd<=0:f.en>=30,canUl=f=>f.en>=100,gn=(f,v)=>{f.en=Math.min(100,f.en+v*(f.k==='rc'?1.6:f.k==='cb'?1.3:1))};
 function begin(f,m){if(m==='ul')f.en=0;else if(m==='sp'){if(f.k==='rc')f.scd=200;else f.en-=30}
  f.n=m==='light'&&f.st==='light'&&f.hit?f.n+1:0;f.bf.L=f.bf.H=f.bf.S=f.bf.U=0;f.st=m;f.t=0;f.hit=0;f.vx=0;f.mv=m;f.ultFx=0;
@@ -161,7 +161,7 @@ function busy(f,o){
   if(f.hit&&t>=m.b-1){const nx=f.bf.S&&canSp(f)?'sp':f.bf.H&&f.st==='light'?'heavy':(f.bf.L&&f.st==='light'&&f.n<2)?'light':0;if(nx){begin(f,nx);return}}
  }else if(f.st==='sp'){(SK[h.S[1]]||SK.proj)(f,o,t,m)}
  else if(f.st==='ul'){runUltimate(f,o,t)}
- if(t>=m.d)f.st='idle';
+ if(t>=m.d){f.st='idle';f.t=0;if(Math.abs(f.vx)<1.2)f.vx=0}
 }
 function upd(f,o,i){
  const h=f.ch,ground=f.y<=0&&f.vy<=0,b=f.bf;f.t++;f.at++;
@@ -183,11 +183,20 @@ function upd(f,o,i){
     f.st='charge';f.vx*=.72;f.en=Math.min(100,f.en+.48);if(f===G.a)T.charge++;
     if(f.en>=100&&f.t%12===0)spark(f.x+(Math.random()-.5)*35,f.y+115,h.col,2,3);
    }else{
-    if(dir){const target=dir*4.7*h.sp,accel=f.vx*dir<-.1?.62:.32;f.vx+=(target-f.vx)*accel}
-    else{f.vx*=.72;if(Math.abs(f.vx)<.055)f.vx=0}
+    if(dir){
+     const target=dir*5.1*h.sp;
+     const accel=f.vx*dir<-.1?.30:.22;
+     f.vx+=(target-f.vx)*accel;
+    }else{
+     f.vx*=.66;
+     if(Math.abs(f.vx)<.035)f.vx=0;
+    }
     f.st=dir?'walk':'idle';if(dir&&f===G.a)T.walk++;
    }
-  }else if(dir)f.vx=cl(f.vx+dir*.16,-5.8*h.sp,5.8*h.sp);
+  }else{
+   if(dir)f.vx=cl(f.vx+dir*.14,-5.8*h.sp,5.8*h.sp);
+   else f.vx*=.994;
+  }
  }else if(f.st==='dash'){
   f.vx*=.94;if(f.t>9&&(b.H||b.L))begin(f,b.H?'heavy':'light');else if(f.t>=18){f.st='idle';f.t=0}
  }else if(f.st==='hurt'){
@@ -257,27 +266,80 @@ function drawMahito(f){
  c.restore();
 }
 function drawF(f){
- const h=f.ch,a=f.st==='jump'&&f.vy<0?'jump':f.st,im=pickIm(h,a);
+ const h=f.ch;
+ const action=f.st==='jump'&&f.vy<0?'jump':f.st;
+ const im=pickIm(h,action);
  if(!im){if(h.id==='mahito')drawMahito(f);return}
- const n=Math.max(1,Math.round(im.naturalWidth/h.fw)),k=235*h.s/(h.bot-h.top),dh=h.fh*k,dw=h.fw*k;
- const fps={walk:15,dash:19,jump:14,light:19,heavy:16,sp:16,ul:14,hurt:17,block:8,charge:8};
- const resting=f.st==='idle'&&f.y<=0&&Math.abs(f.vx)<.12;let pos=0,loop=false;
- if(a==='walk'||a==='dash'){pos=f.at*(fps[a]||15)/60;loop=true}
- else if(a==='jump'||a==='light'||a==='heavy'||a==='sp'||a==='ul'||a==='hurt')pos=f.t*(fps[a]||15)/60;
- const i0=cl(Math.floor(pos),0,n-1),i1=loop?(i0+1)%n:Math.min(n-1,i0+1);
- const mix=Math.min(.42,Math.max(0,(i1!==i0?pos-Math.floor(pos):0)*.42));
- const breath=resting?Math.sin(f.at*.055)*1.05:0,breathScale=resting?1+Math.sin(f.at*.055)*.0025:1;
- c.fillStyle='#0008';c.beginPath();c.ellipse(f.x,GY+4,Math.max(20,52-f.y/6),10,0,0,7);c.fill();
- c.save();c.translate(f.x,GY-f.y+(dh-h.bot*k)+4+breath);
- if(f.st==='ko')c.rotate(-f.face*Math.min(1.45,f.t*.09));else if(f.st==='hurt')c.rotate(-f.face*.12);
- if(f.st==='light'||f.st==='heavy'||f.st==='sp')c.translate(f.face*Math.sin(f.t/(M[f.st]?.d||24)*Math.PI)*14,0);
- if(f.st==='block')c.scale(1,.94);c.scale(f.face,breathScale);
- if(f.st==='dash')c.globalAlpha=.72;if(f.st==='hurt'&&f.t<5)c.filter='brightness(2.2)';
+
+ const frameCount=Math.max(1,Math.floor(im.naturalWidth/h.fw));
+ const scale=235*h.s/(h.bot-h.top),drawH=h.fh*scale,drawW=h.fw*scale;
+ const rates={walk:10,dash:14,jump:12,light:16,heavy:12,sp:13,ul:10,hurt:12,block:7,charge:7};
+ const looping=action==='walk'||action==='dash';
+ const animated=['walk','dash','jump','light','heavy','sp','ul','hurt'].includes(action);
+ const rate=rates[action]||10;
+ const clock=looping?f.at:f.t;
+ // Choose one complete cel only. Blending two different body poses caused
+ // the duplicate/ghost character seen in the Toji recording.
+ let frame=animated?Math.floor(clock*rate/60):0;
+ frame=looping?frame%frameCount:Math.min(frameCount-1,frame);
+
+ const moving=f.st==='walk';
+ const dashing=f.st==='dash';
+ const resting=f.st==='idle'&&f.y<=0&&Math.abs(f.vx)<.12;
+ const gait=moving?f.at*.105:0;
+ const bob=resting?Math.sin(f.at*.055)*.9:(moving?-Math.abs(Math.sin(gait))*1.7:0);
+ const breathScale=resting?1+Math.sin(f.at*.055)*.002:1;
+ const attackDuration=M[f.st]?.d||24;
+ const attackMove=['light','heavy','sp','ul'].includes(f.st)
+   ?Math.sin(Math.min(1,f.t/attackDuration)*Math.PI)*(f.st==='heavy'?12:8):0;
+
+ // Ground shadow stays attached to the fighter's actual world position.
+ c.fillStyle='#0008';
+ c.beginPath();
+ c.ellipse(f.x,GY+4,Math.max(20,52-f.y/6),10,0,0,Math.PI*2);
+ c.fill();
+
+ // Dash streak is an abstract speed effect, not a second copy of the sprite.
+ if(dashing){
+  c.save();
+  c.globalCompositeOperation='screen';
+  const trail=c.createLinearGradient(f.x-f.face*8,GY-16,f.x-f.face*82,GY-16);
+  trail.addColorStop(0,h.col+'99');
+  trail.addColorStop(1,'#ffffff00');
+  c.strokeStyle=trail;
+  c.lineWidth=5;
+  c.beginPath();
+  c.moveTo(f.x-f.face*8,GY-17);
+  c.lineTo(f.x-f.face*82,GY-17);
+  c.stroke();
+  c.lineWidth=2;
+  c.beginPath();
+  c.moveTo(f.x-f.face*18,GY-27);
+  c.lineTo(f.x-f.face*64,GY-27);
+  c.stroke();
+  c.restore();
+ }
+
+ c.save();
+ c.translate(f.x+attackMove*f.face,GY-f.y+(drawH-h.bot*scale)+4+bob);
+ if(f.st==='ko')c.rotate(-f.face*Math.min(1.45,f.t*.09));
+ else if(f.st==='hurt')c.rotate(-f.face*.12);
+ if(dashing)c.rotate(-f.face*.035);
+ if(f.st==='block')c.scale(1,.96);
+ if(moving)c.scale(1+Math.sin(gait)*.006,breathScale);
+ else c.scale(1,breathScale);
+ if(f.st==='hurt'&&f.t<5)c.filter='brightness(2.2)';
  if(f.en>=100&&G.ph==='fight'){c.shadowColor=f.ch.U[1];c.shadowBlur=14+6*Math.sin(f.at/5)}
- c.globalAlpha*=1-mix;c.drawImage(im,i0*h.fw,0,h.fw,h.fh,-h.cx*k,-dh,dw,dh);
- if(mix>0){c.globalAlpha=mix;c.drawImage(im,i1*h.fw,0,h.fw,h.fh,-h.cx*k,-dh,dw,dh)}
- c.restore();c.filter='none';
- if(f.st==='charge'&&f.k!=='rc')glow(f.x,GY-f.y-112,42+Math.sin(f.at*.18)*8,f.ch.col,.42);
+ c.scale(f.face,1);
+ // Exactly one drawImage call per fighter per render: no cross-fade ghost.
+ c.drawImage(im,frame*h.fw,0,h.fw,h.fh,-h.cx*scale,-drawH,drawW,drawH);
+ c.restore();
+ c.filter='none';
+
+ if(f.st==='charge'&&f.k!=='rc'){
+  const pulse=38+Math.sin(f.at*.18)*5;
+  glow(f.x,GY-f.y-112,pulse,f.ch.col,.4);
+ }
 }
 function drawP(p){
  const py=GY-p.y,dir=Math.sign(p.vx)||1;c.save();c.globalCompositeOperation='lighter';
